@@ -7,6 +7,10 @@ import android.os.Build
 import android.os.Environment
 import android.util.Log
 import androidx.annotation.RequiresApi
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.svg.SvgDecoder
 import com.chronie.gift.data.FairMemoryReceiver
 import java.io.File
 import java.io.FileWriter
@@ -18,7 +22,15 @@ import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class GiftApplication : Application() {
+class GiftApplication : Application(), SingletonImageLoader.Factory {
+
+    /** Register the SVG decoder so hosted mini-program icons can be rendered. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context.applicationContext)
+            .components {
+                add(SvgDecoder.Factory())
+            }
+            .build()
 
     companion object {
         private const val TAG = "GiftApplication"

@@ -202,6 +202,7 @@ dependencies {
     // Image loading library
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.svg)
     
     // Miuix dependencies (0.9.5-rc06)
     implementation(libs.miuix.ui)

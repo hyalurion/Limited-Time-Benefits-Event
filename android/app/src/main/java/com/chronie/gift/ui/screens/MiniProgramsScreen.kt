@@ -450,6 +450,7 @@ private fun MiniProgramCard(
 @Composable
 private fun MiniProgramIcon(manifest: MiniProgramManifest, baseUrl: String) {
     val iconUrl = remember(manifest, baseUrl) { manifest.iconUrl(baseUrl) }
+    var loadFailed by remember(iconUrl) { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .size(44.dp)
@@ -457,11 +458,12 @@ private fun MiniProgramIcon(manifest: MiniProgramManifest, baseUrl: String) {
             .background(MiuixTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
-        if (iconUrl != null) {
+        if (iconUrl != null && !loadFailed) {
             AsyncImage(
                 model = iconUrl,
                 contentDescription = manifest.name,
                 contentScale = ContentScale.Crop,
+                onError = { loadFailed = true },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {

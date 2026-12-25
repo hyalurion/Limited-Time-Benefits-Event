@@ -98,7 +98,7 @@ GiftMiniProgram.on('glassComponentChange', function (e) {
 | `getServerConfig()` | `{ apiBaseUrl, monitorBaseUrl, miniProgramsBaseUrl }` |
 | `navigateTo({ id, query })` | 打开服务器上的另一个小程序 |
 | `navigateBack()` / `reload()` | 返回 / 刷新 |
-| `setStorage({ key, data })` / `getStorage({ key })` / `removeStorage({ key })` / `clearStorage()` | 小程序隔离的原生持久化存储 |
+| `setStorage({ key, data })` / `getStorage({ key })` / `removeStorage({ key })` / `clearStorage()` | 小程序隔离的原生持久化存储；`getStorage` 直接 resolve 存储值（无 `data` 包装），不存在时 resolve `undefined` |
 | `setClipboard({ text })` / `getClipboard()` | 剪贴板 |
 | `share({ title, text, url })` | 系统分享 |
 | `openUrl({ url })` | 浏览器打开外部链接（仅 http/https） |
@@ -107,6 +107,13 @@ GiftMiniProgram.on('glassComponentChange', function (e) {
 | `request({ url, method, headers, data, timeout })` | 原生 HTTP 请求代理，绕过 WebView CORS，resolve `{ statusCode, data, headers }` |
 | `setStar({ starred })` / `getStar()` | 与宿主「收藏」列表同步 |
 | `setBackIntercept({ enabled })` | 拦截系统返回键，交给 JS 自行处理 |
+
+存储示例（`getStorage` 直接返回存入的值）：
+
+```js
+await GiftMiniProgram.setStorage({ key: 'note', data: '待办事项' });
+var note = await GiftMiniProgram.getStorage({ key: 'note' }); // '待办事项'
+```
 
 ## 原生布局
 

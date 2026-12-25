@@ -363,21 +363,24 @@ class MiniProgramRuntime(
                             null -> "null"
                             else -> data.toString()
                         }
-                        store.storageFor(manifest.id).edit { putString(key, serialized) }
+                        // commit=true flushes to disk before resolving, so data is not
+                        // lost when the user closes the mini-program right after saving.
+                        store.storageFor(manifest.id).edit(commit = true) { putString(key, serialized) }
                         resolve(callbackId, true)
                     }
                 }
                 "getStorage" -> {
                     val raw = store.storageFor(manifest.id).getString(args.optString("key"), null)
                     val value = raw?.let { runCatching { JSONTokener(it).nextValue() }.getOrNull() }
+                        ?.takeIf { it != JSONObject.NULL }
                     resolve(callbackId, value)
                 }
                 "removeStorage" -> {
-                    store.storageFor(manifest.id).edit { remove(args.optString("key")) }
+                    store.storageFor(manifest.id).edit(commit = true) { remove(args.optString("key")) }
                     resolve(callbackId, true)
                 }
                 "clearStorage" -> {
-                    store.storageFor(manifest.id).edit { clear() }
+                    store.storageFor(manifest.id).edit(commit = true) { clear() }
                     resolve(callbackId, true)
                 }
                 "setClipboard" -> {
@@ -665,6 +668,7 @@ class MiniProgramRuntime(
     }
 
     private fun toJsonValue(value: Any?): Any = when (value) {
+        JSONObject.NULL -> JSONObject.NULL
         is JSONObject, is JSONArray, is String, is Number, is Boolean -> value
         is Map<*, *> -> JSONObject().apply {
             value.forEach { (k, v) -> put(k.toString(), toJsonValue(v)) }
