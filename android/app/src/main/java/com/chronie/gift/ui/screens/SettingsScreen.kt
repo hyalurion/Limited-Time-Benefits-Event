@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -104,8 +107,8 @@ fun SettingsScreen(
     }
     var selectedLanguageIndex by remember { mutableIntStateOf(initialLanguageIndex) }
 
-    var apiUrlInput by remember { mutableStateOf(ServerConfig.getApiBaseUrl(context)) }
-    var monitorUrlInput by remember { mutableStateOf(ServerConfig.getMonitorBaseUrl(context)) }
+    val apiUrlState = rememberTextFieldState(ServerConfig.getApiBaseUrl(context))
+    val monitorUrlState = rememberTextFieldState(ServerConfig.getMonitorBaseUrl(context))
     var showAddressSheet by remember { mutableStateOf(false) }
 
     val hideInnerTopBar = LocalShellIsWide.current && LocalShowFloatingNavBar.current
@@ -303,19 +306,17 @@ fun SettingsScreen(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
                     GlassTextField(
-                        value = apiUrlInput,
-                        onValueChange = { apiUrlInput = it },
+                        state = apiUrlState,
                         label = stringResource(id = R.string.server_api_address_label),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     GlassTextField(
-                        value = monitorUrlInput,
-                        onValueChange = { monitorUrlInput = it },
+                        state = monitorUrlState,
                         label = stringResource(id = R.string.server_monitor_address_label),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                     )
@@ -326,8 +327,8 @@ fun SettingsScreen(
                     ) {
                         GlassActionButton(
                             onClick = {
-                                val normalizedApi = ServerConfig.normalize(apiUrlInput)
-                                val normalizedMonitor = ServerConfig.normalize(monitorUrlInput)
+                                val normalizedApi = ServerConfig.normalize(apiUrlState.text.toString())
+                                val normalizedMonitor = ServerConfig.normalize(monitorUrlState.text.toString())
                                 if (normalizedApi == null || normalizedMonitor == null) {
                                     Toast.makeText(
                                         context,
@@ -337,8 +338,8 @@ fun SettingsScreen(
                                 } else {
                                     ServerConfig.saveApiBaseUrl(context, normalizedApi)
                                     ServerConfig.saveMonitorBaseUrl(context, normalizedMonitor)
-                                    apiUrlInput = ServerConfig.getApiBaseUrl(context)
-                                    monitorUrlInput = ServerConfig.getMonitorBaseUrl(context)
+                                    apiUrlState.setTextAndPlaceCursorAtEnd(ServerConfig.getApiBaseUrl(context))
+                                    monitorUrlState.setTextAndPlaceCursorAtEnd(ServerConfig.getMonitorBaseUrl(context))
                                     Toast.makeText(
                                         context,
                                         context.getString(R.string.server_address_saved),
@@ -360,8 +361,8 @@ fun SettingsScreen(
                         GlassActionButton(
                             onClick = {
                                 ServerConfig.reset(context)
-                                apiUrlInput = ServerConfig.DEFAULT_API_BASE_URL
-                                monitorUrlInput = ServerConfig.DEFAULT_MONITOR_BASE_URL
+                                apiUrlState.setTextAndPlaceCursorAtEnd(ServerConfig.DEFAULT_API_BASE_URL)
+                                monitorUrlState.setTextAndPlaceCursorAtEnd(ServerConfig.DEFAULT_MONITOR_BASE_URL)
                                 Toast.makeText(
                                     context,
                                     context.getString(R.string.server_address_saved),

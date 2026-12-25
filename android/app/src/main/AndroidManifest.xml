@@ -41,6 +41,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Mini-program runner: empty task affinity keeps it in its own window/task. -->
+        <activity
+            android:name=".MiniProgramActivity"
+            android:exported="false"
+            android:label="@string/mini_programs_title"
+            android:theme="@style/Theme.Gift"
+            android:taskAffinity=""
+            android:launchMode="standard" />
+
         <!--
             把下载目录里的 APK 以 content:// 授权给系统安装器。Android 7.0 起
             跨应用传递 file:// 会直接被拒，所以必须走 FileProvider。

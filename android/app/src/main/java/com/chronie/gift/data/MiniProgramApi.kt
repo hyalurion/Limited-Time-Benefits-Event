@@ -1,5 +1,6 @@
 package com.chronie.gift.data
 
+import android.content.Context
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
@@ -50,11 +51,21 @@ object MiniProgramApi {
         }
     }
 
-    suspend fun fetchMiniPrograms(baseUrl: String): List<MiniProgramManifest> {
+    /**
+     * Loads the catalog from the server, caching it on success and falling back
+     * to the cached catalog when the server is unreachable.
+     */
+    suspend fun fetchMiniPrograms(
+        context: Context,
+        baseUrl: String,
+    ): List<MiniProgramManifest> = try {
         val response = client.get("$baseUrl/api/miniprograms").body<MiniProgramListResponse>()
         if (!response.success) {
             throw IllegalStateException(response.message ?: "Invalid server response")
         }
-        return response.data
+        MiniProgramOfflineCache.saveCatalog(context, baseUrl, response.data)
+        response.data
+    } catch (e: Exception) {
+        MiniProgramOfflineCache.cachedCatalog(context, baseUrl).ifEmpty { throw e }
     }
 }

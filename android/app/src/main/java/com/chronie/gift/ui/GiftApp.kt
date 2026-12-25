@@ -61,7 +61,7 @@ import com.chronie.gift.ui.navigation.AnswersKey
 import com.chronie.gift.ui.navigation.FoodSettingsKey
 import com.chronie.gift.ui.navigation.HomeKey
 import com.chronie.gift.ui.navigation.LicensesKey
-import com.chronie.gift.ui.navigation.MiniProgramRunnerKey
+import com.chronie.gift.ui.miniprogram.MiniProgramLauncher
 import com.chronie.gift.ui.navigation.MiniProgramsKey
 import com.chronie.gift.ui.navigation.SettingsKey
 import com.chronie.gift.ui.navigation.ServerStatusKey
@@ -74,7 +74,6 @@ import com.chronie.gift.ui.screens.AnswerKeysScreen
 import com.chronie.gift.ui.screens.FoodScreen
 import com.chronie.gift.ui.screens.FoodSettingsScreen
 import com.chronie.gift.ui.screens.LicensesScreen
-import com.chronie.gift.ui.screens.MiniProgramRunnerScreen
 import com.chronie.gift.ui.screens.MiniProgramsScreen
 import com.chronie.gift.ui.screens.ServerStatusScreen
 import com.chronie.gift.ui.screens.SettingsScreen
@@ -232,22 +231,20 @@ fun GiftApp() {
                 changelog = updateInfo.changelog
                 fileSize = updateInfo.fileSize
                 showUpdateDialog = true
-                true
             } else {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, context.getString(R.string.update_no_new_version), Toast.LENGTH_SHORT).show()
                 }
-                false
             }
         } catch (e: Exception) {
             e.printStackTrace()
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, context.getString(R.string.update_check_failed), Toast.LENGTH_SHORT).show()
             }
-            false
         } finally {
             isCheckingUpdate = false
         }
+        Unit
     }
 
     // Automatically check for updates when app starts
@@ -587,22 +584,14 @@ fun GiftApp() {
                                         }
                                         entry<MiniProgramsKey> {
                                             MiniProgramsScreen(
-                                                stateVersion = backStack.size,
+                                                stateVersion = MiniProgramStore.stateVersion.intValue,
                                                 onOpen = { manifest ->
                                                     miniProgramStore.recordOpen(manifest.id)
-                                                    navigator.push(
-                                                        MiniProgramRunnerKey(manifest.id, manifest.entry),
+                                                    MiniProgramLauncher.open(
+                                                        context,
+                                                        manifest.id,
+                                                        manifest.entry,
                                                     )
-                                                },
-                                            )
-                                        }
-                                        entry<MiniProgramRunnerKey> { key ->
-                                            MiniProgramRunnerScreen(
-                                                navKey = key,
-                                                onBack = { navigator.pop() },
-                                                onOpenMiniProgram = { id ->
-                                                    miniProgramStore.recordOpen(id)
-                                                    navigator.replaceTop(MiniProgramRunnerKey(id))
                                                 },
                                             )
                                         }

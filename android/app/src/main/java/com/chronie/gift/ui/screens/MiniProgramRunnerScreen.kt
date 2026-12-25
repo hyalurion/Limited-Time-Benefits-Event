@@ -11,6 +11,7 @@ import android.webkit.JsResult
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -58,6 +59,7 @@ import com.chronie.gift.ui.components.FloatingBottomBar
 import com.chronie.gift.ui.components.FloatingBottomBarItem
 import com.chronie.gift.ui.components.FloatingBottomBarMode
 import com.chronie.gift.data.MiniProgramManifest
+import com.chronie.gift.data.MiniProgramOfflineCache
 import com.chronie.gift.data.MiniProgramStore
 import com.chronie.gift.data.ServerConfig
 import com.chronie.gift.ui.navigation.MiniProgramRunnerKey
@@ -76,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -104,6 +107,7 @@ fun MiniProgramRunnerScreen(
     navKey: MiniProgramRunnerKey,
     onBack: () -> Unit,
     onOpenMiniProgram: (String) -> Unit,
+    onManifestResolved: (MiniProgramManifest) -> Unit = {},
 ) {
     val context = LocalContext.current
     val baseUrl = remember { ServerConfig.getApiBaseUrl(context) }
@@ -118,11 +122,13 @@ fun MiniProgramRunnerScreen(
     LaunchedEffect(navKey.id, baseUrl) {
         lnpRequester.ensure {
             scope.launch {
-                manifest = runCatching {
-                    withContext(Dispatchers.IO) { MiniProgramApi.fetchMiniPrograms(baseUrl) }
+                val resolvedManifest = runCatching {
+                    withContext(Dispatchers.IO) { MiniProgramApi.fetchMiniPrograms(context, baseUrl) }
                 }.getOrNull()
                     ?.firstOrNull { it.id == navKey.id }
                     ?: MiniProgramManifest(id = navKey.id, name = navKey.id, entry = navKey.entry)
+                manifest = resolvedManifest
+                onManifestResolved(resolvedManifest)
             }
         }
     }
@@ -376,6 +382,41 @@ private fun RunnerContent(
                                     "${settings.userAgentString} GiftMiniProgram/1.0"
                                 addJavascriptInterface(MiniProgramBridge(runtime), "GiftNative")
                                 webViewClient = object : WebViewClient() {
+                                    override fun shouldInterceptRequest(
+                                        view: WebView,
+                                        request: WebResourceRequest,
+                                    ): WebResourceResponse? {
+                                        if (request.method != "GET") return null
+                                        val url = request.url.toString()
+                                        val relativePath = MiniProgramOfflineCache.relativePathOf(
+                                            url, baseUrl, manifest.id,
+                                        ) ?: return null
+                                        val bytes = MiniProgramOfflineCache.fetchAndCache(
+                                            context.applicationContext,
+                                            url,
+                                            baseUrl,
+                                            manifest.id,
+                                            relativePath,
+                                        ) ?: MiniProgramOfflineCache.readFile(
+                                            context.applicationContext,
+                                            baseUrl,
+                                            manifest.id,
+                                            relativePath,
+                                        ) ?: return null
+                                        val mime = MiniProgramOfflineCache.mimeTypeOf(relativePath)
+                                        val encoding = if (
+                                            mime.startsWith("text/") ||
+                                            mime == "application/javascript" ||
+                                            mime == "application/json" ||
+                                            mime == "image/svg+xml"
+                                        ) "UTF-8" else null
+                                        return WebResourceResponse(
+                                            mime,
+                                            encoding,
+                                            ByteArrayInputStream(bytes),
+                                        )
+                                    }
+
                                     override fun shouldOverrideUrlLoading(
                                         view: WebView,
                                         request: WebResourceRequest,

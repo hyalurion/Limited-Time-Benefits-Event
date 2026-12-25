@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +51,7 @@ import coil3.compose.AsyncImage
 import com.chronie.gift.R
 import com.chronie.gift.data.MiniProgramApi
 import com.chronie.gift.data.MiniProgramManifest
+import com.chronie.gift.data.MiniProgramOfflineCache
 import com.chronie.gift.data.MiniProgramStore
 import com.chronie.gift.data.ServerConfig
 import com.chronie.gift.ui.LocalShellIsWide
@@ -97,7 +99,7 @@ fun MiniProgramsScreen(
     var manifests by remember { mutableStateOf<List<MiniProgramManifest>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    var query by remember { mutableStateOf(TextFieldValue("")) }
+    val queryState = rememberTextFieldState()
     var starredOnly by remember { mutableStateOf(false) }
     var refreshToken by remember { mutableIntStateOf(0) }
 
@@ -115,7 +117,7 @@ fun MiniProgramsScreen(
                 errorMessage = null
                 try {
                     manifests = withContext(Dispatchers.IO) {
-                        MiniProgramApi.fetchMiniPrograms(ServerConfig.getApiBaseUrl(context))
+                        MiniProgramApi.fetchMiniPrograms(context, ServerConfig.getApiBaseUrl(context))
                     }
                 } catch (e: Exception) {
                     errorMessage = context.getString(R.string.mini_programs_error)
@@ -138,7 +140,7 @@ fun MiniProgramsScreen(
     val recentItems = remember(recentIds, byId) {
         recentIds.mapNotNull { byId[it] }
     }
-    val searchText = query.text.trim()
+    val searchText = queryState.text.toString().trim()
     val visibleItems = remember(manifests, starredIds, searchText, starredOnly) {
         manifests.filter { item ->
             val matchesQuery = searchText.isEmpty() ||
@@ -186,11 +188,10 @@ fun MiniProgramsScreen(
                         .padding(top = 12.dp),
                 ) {
                     GlassTextField(
-                        value = query,
-                        onValueChange = { query = it },
+                        state = queryState,
                         modifier = Modifier.fillMaxWidth(),
                         label = stringResource(R.string.mini_programs_search_hint),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     )
 
@@ -449,8 +450,25 @@ private fun MiniProgramCard(
 
 @Composable
 private fun MiniProgramIcon(manifest: MiniProgramManifest, baseUrl: String) {
+    val context = LocalContext.current
     val iconUrl = remember(manifest, baseUrl) { manifest.iconUrl(baseUrl) }
+    val iconPath = remember(manifest) { manifest.icon?.trimStart('/')?.takeIf { it.isNotBlank() } }
+    var cachedBytes by remember(manifest, baseUrl) { mutableStateOf<ByteArray?>(null) }
     var loadFailed by remember(iconUrl) { mutableStateOf(false) }
+
+    // Cache the icon while online so the catalog still renders icons offline.
+    LaunchedEffect(iconUrl, iconPath) {
+        if (iconUrl == null || iconPath == null) return@LaunchedEffect
+        cachedBytes = withContext(Dispatchers.IO) {
+            MiniProgramOfflineCache.fetchAndCache(
+                context.applicationContext, iconUrl, baseUrl, manifest.id, iconPath,
+            ) ?: MiniProgramOfflineCache.readFile(
+                context.applicationContext, baseUrl, manifest.id, iconPath,
+            )
+        }
+    }
+
+    val model = cachedBytes ?: iconUrl
     Box(
         modifier = Modifier
             .size(44.dp)
@@ -458,9 +476,9 @@ private fun MiniProgramIcon(manifest: MiniProgramManifest, baseUrl: String) {
             .background(MiuixTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
-        if (iconUrl != null && !loadFailed) {
+        if (model != null && !loadFailed) {
             AsyncImage(
-                model = iconUrl,
+                model = model,
                 contentDescription = manifest.name,
                 contentScale = ContentScale.Crop,
                 onError = { loadFailed = true },

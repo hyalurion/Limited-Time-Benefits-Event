@@ -59,7 +59,7 @@ data object SettingsKey : TabNavKey {
     override val tabId: String get() = TabIds.SETTINGS
 }
 
-/** WebView runner for a hosted mini-program, pushed on top of [MiniProgramsKey]. */
+/** Runner arguments for a hosted mini-program hosted in [com.chronie.gift.MiniProgramActivity]. */
 @Serializable
 data class MiniProgramRunnerKey(val id: String, val entry: String = "index.html") : GiftNavKey
 

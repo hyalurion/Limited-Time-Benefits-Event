@@ -1,6 +1,7 @@
 package com.chronie.gift.data
 
 import android.content.Context
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.content.edit
 import org.json.JSONArray
 
@@ -23,15 +24,18 @@ class MiniProgramStore(context: Context) {
     fun recordOpen(id: String) {
         val updated = (listOf(id) + recentIds().filter { it != id }).take(MAX_RECENT)
         writeIdList(KEY_RECENT, updated)
+        notifyChanged()
     }
 
     fun clearRecent() {
         prefs.edit { remove(KEY_RECENT) }
+        notifyChanged()
     }
 
     fun setStar(id: String, starred: Boolean) {
         val current = starredIds().filter { it != id }
         writeIdList(KEY_STARS, if (starred) current + id else current)
+        notifyChanged()
     }
 
     fun toggleStar(id: String): Boolean {
@@ -63,5 +67,12 @@ class MiniProgramStore(context: Context) {
         private const val KEY_RECENT = "recent_ids"
         private const val KEY_STARS = "starred_ids"
         const val MAX_RECENT = 12
+
+        /** Process-wide version so every screen refreshes when a runner window changes state. */
+        val stateVersion = mutableIntStateOf(0)
+
+        private fun notifyChanged() {
+            stateVersion.intValue++
+        }
     }
 }

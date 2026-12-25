@@ -18,6 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -34,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.R
@@ -61,6 +65,7 @@ import top.yukonga.miuix.kmp.glass.GlassTabRow
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlinx.coroutines.flow.drop
 
 /**
  * Second-level page for the "今天吃什么" wheel, opened from the Settings tab.
@@ -98,10 +103,10 @@ fun FoodSettingsScreen(
 
     var editingFood by remember { mutableStateOf<FoodItem?>(null) }
     var showEditDialog by remember { mutableStateOf(false) }
-    var editName by remember { mutableStateOf(TextFieldValue("")) }
-    var editWeight by remember { mutableStateOf(TextFieldValue("")) }
-    var editPrice by remember { mutableStateOf(TextFieldValue("")) }
-    var budget by remember { mutableStateOf(TextFieldValue(FoodStore.DEFAULT_BUDGET.formatInput())) }
+    val editNameState = rememberTextFieldState()
+    val editWeightState = rememberTextFieldState()
+    val editPriceState = rememberTextFieldState()
+    val budgetState = rememberTextFieldState(FoodStore.DEFAULT_BUDGET.formatInput())
 
     val manageTitle = stringResource(id = R.string.food_manage_title)
     val tabs = listOf(
@@ -161,8 +166,7 @@ fun FoodSettingsScreen(
                             modifier = horizontalPadding,
                             scrollBehavior = scrollBehavior,
                             backdrop = screenBackdrop,
-                            budget = budget,
-                            onBudgetChange = { budget = it }
+                            budgetState = budgetState
                         )
                     } else {
                         FoodListPane(
@@ -175,14 +179,14 @@ fun FoodSettingsScreen(
                             },
                             onEdit = { food ->
                                 editingFood = food
-                                editName = TextFieldValue(food.name)
-                                editWeight = TextFieldValue(food.weight.formatInput())
+                                editNameState.setTextAndPlaceCursorAtEnd(food.name)
+                                editWeightState.setTextAndPlaceCursorAtEnd(food.weight.formatInput())
                                 // The seeded menu ships with prices, so most dishes
                                 // open with one filled in. Dishes added before
                                 // pricing existed have none, and guessing one
                                 // would present a made-up number as if it were
                                 // the user's own.
-                                editPrice = TextFieldValue(food.price?.formatInput() ?: "")
+                                editPriceState.setTextAndPlaceCursorAtEnd(food.price?.formatInput() ?: "")
                                 showEditDialog = true
                             }
                         )
@@ -245,48 +249,36 @@ fun FoodSettingsScreen(
                     val badWeightError = stringResource(id = R.string.food_weight_invalid)
                     val savedTemplate = stringResource(id = R.string.food_saved)
 
-                    val recomputeWeight = { price: String, money: String ->
-                        val p = price.trim().toDoubleOrNull()
-                        val b = money.trim().toDoubleOrNull()
-                        if (p != null && b != null) {
-                            FoodStore.weightFromPrice(p, b)?.let {
-                                editWeight = TextFieldValue(it.formatInput())
-                            }
-                        }
-                    }
+                    // Keep the computed weight in sync when price or budget changes.
+                    RecomputeWeightOnPriceChange(
+                        price = editPriceState,
+                        budget = budgetState,
+                        target = editWeightState,
+                    )
 
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         GlassTextField(
-                            value = editName,
-                            onValueChange = { editName = it },
+                            state = editNameState,
                             modifier = Modifier.fillMaxWidth(),
                             label = stringResource(id = R.string.food_name_label),
-                            singleLine = true
+                            lineLimits = TextFieldLineLimits.SingleLine
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             GlassTextField(
-                                value = editPrice,
-                                onValueChange = {
-                                    editPrice = it
-                                    recomputeWeight(it.text, budget.text)
-                                },
+                                state = editPriceState,
                                 modifier = Modifier.weight(1f),
                                 label = stringResource(id = R.string.food_price_label),
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                             )
                             GlassTextField(
-                                value = budget,
-                                onValueChange = {
-                                    budget = it
-                                    recomputeWeight(editPrice.text, it.text)
-                                },
+                                state = budgetState,
                                 modifier = Modifier.weight(1f),
                                 label = stringResource(id = R.string.food_budget_label),
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                             )
                         }
@@ -302,11 +294,10 @@ fun FoodSettingsScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         GlassTextField(
-                            value = editWeight,
-                            onValueChange = { editWeight = it },
+                            state = editWeightState,
                             modifier = Modifier.fillMaxWidth(),
                             label = stringResource(id = R.string.food_weight_label),
-                            singleLine = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                         )
 
@@ -327,19 +318,19 @@ fun FoodSettingsScreen(
                             }
                             GlassDialogButton(
                                 onClick = {
-                                    val trimmed = editName.text.trim()
+                                    val trimmed = editNameState.text.toString().trim()
                                     if (trimmed.isEmpty()) {
                                         Toast.makeText(context, emptyNameError, Toast.LENGTH_SHORT).show()
                                         return@GlassDialogButton
                                     }
-                                    val parsed = editWeight.text.trim().toDoubleOrNull()
+                                    val parsed = editWeightState.text.toString().trim().toDoubleOrNull()
                                     if (parsed == null || parsed <= 0.0) {
                                         Toast.makeText(context, badWeightError, Toast.LENGTH_SHORT).show()
                                         return@GlassDialogButton
                                     }
                                     // A blank (or unparsable) price box means
                                     // "this dish has no price", not "keep the old one".
-                                    val newPrice = editPrice.text.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+                                    val newPrice = editPriceState.text.toString().trim().toDoubleOrNull()?.takeIf { it > 0.0 }
                                     FoodStore.update(context, dish.id, trimmed, parsed, newPrice)
                                     Toast.makeText(context, savedTemplate.format(trimmed), Toast.LENGTH_SHORT).show()
                                     showEditDialog = false
@@ -370,25 +361,22 @@ private fun AddFoodPane(
     modifier: Modifier = Modifier,
     scrollBehavior: ScrollBehavior? = null,
     backdrop: Backdrop?,
-    budget: TextFieldValue,
-    onBudgetChange: (TextFieldValue) -> Unit
+    budgetState: TextFieldState
 ) {
     val context = LocalContext.current
 
-    var name by remember { mutableStateOf(TextFieldValue("")) }
-    var weight by remember { mutableStateOf(TextFieldValue("1.0")) }
-    var price by remember { mutableStateOf(TextFieldValue("")) }
+    val nameState = rememberTextFieldState()
+    val weightState = rememberTextFieldState("1.0")
+    val priceState = rememberTextFieldState()
 
     val nameEmptyError = stringResource(id = R.string.food_name_empty)
     val addedTemplate = stringResource(id = R.string.food_added)
 
-    val recomputeWeight = { priceText: String, budgetText: String ->
-        val p = priceText.trim().toDoubleOrNull()
-        val b = budgetText.trim().toDoubleOrNull()
-        if (p != null && b != null) {
-            FoodStore.weightFromPrice(p, b)?.let { weight = TextFieldValue(it.formatInput()) }
-        }
-    }
+    RecomputeWeightOnPriceChange(
+        price = priceState,
+        budget = budgetState,
+        target = weightState,
+    )
 
     Column(
         modifier = modifier
@@ -402,36 +390,27 @@ private fun AddFoodPane(
         Spacer(modifier = Modifier.height(12.dp))
 
         GlassTextField(
-            value = name,
-            onValueChange = { name = it },
+            state = nameState,
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.food_name_label),
-            singleLine = true
+            lineLimits = TextFieldLineLimits.SingleLine
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassTextField(
-                value = price,
-                onValueChange = {
-                    price = it
-                    recomputeWeight(it.text, budget.text)
-                },
+                state = priceState,
                 modifier = Modifier.weight(1f),
                 label = stringResource(id = R.string.food_price_label),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             GlassTextField(
-                value = budget,
-                onValueChange = {
-                    onBudgetChange(it)
-                    recomputeWeight(price.text, it.text)
-                },
+                state = budgetState,
                 modifier = Modifier.weight(1f),
                 label = stringResource(id = R.string.food_budget_label),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
         }
@@ -447,11 +426,10 @@ private fun AddFoodPane(
         Spacer(modifier = Modifier.height(12.dp))
 
         GlassTextField(
-            value = weight,
-            onValueChange = { weight = it },
+            state = weightState,
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.food_weight_label),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
 
@@ -466,19 +444,19 @@ private fun AddFoodPane(
 
         GlassActionButton(
             onClick = {
-                val trimmed = name.text.trim()
+                val trimmed = nameState.text.toString().trim()
                 if (trimmed.isEmpty()) {
                     Toast.makeText(context, nameEmptyError, Toast.LENGTH_SHORT).show()
                     return@GlassActionButton
                 }
-                val parsed = weight.text.trim().toDoubleOrNull()
+                val parsed = weightState.text.toString().trim().toDoubleOrNull()
                 val finalWeight = if (parsed == null || parsed <= 0.0) 1.0 else parsed
-                val newPrice = price.text.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+                val newPrice = priceState.text.toString().trim().toDoubleOrNull()?.takeIf { it > 0.0 }
                 FoodStore.add(context, trimmed, finalWeight, newPrice)
                 Toast.makeText(context, String.format(addedTemplate, trimmed), Toast.LENGTH_SHORT).show()
-                name = TextFieldValue("")
-                weight = TextFieldValue("1.0")
-                price = TextFieldValue("")
+                nameState.setTextAndPlaceCursorAtEnd("")
+                weightState.setTextAndPlaceCursorAtEnd("1.0")
+                priceState.setTextAndPlaceCursorAtEnd("")
             },
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth()
@@ -626,3 +604,34 @@ private fun formatWeight(value: Double): String {
 
 /** Same trimming as [formatWeight], used for text that has to parse back into a double. */
 private fun Double.formatInput(): String = formatWeight(this)
+
+/** Replaces [TextFieldState] content only when it differs from [value]. */
+private fun TextFieldState.setTextIfChanged(value: String) {
+    if (text.toString() != value) setTextAndPlaceCursorAtEnd(value)
+}
+
+/**
+ * Derives the weight field from price and budget after user edits.
+ *
+ * The first emission is skipped so pre-filling the fields when opening the edit
+ * dialog does not overwrite the dish's saved weight with a value computed from
+ * a possibly different budget.
+ */
+@Composable
+private fun RecomputeWeightOnPriceChange(
+    price: TextFieldState,
+    budget: TextFieldState,
+    target: TextFieldState,
+) {
+    LaunchedEffect(price, budget, target) {
+        snapshotFlow { price.text.toString() to budget.text.toString() }
+            .drop(1)
+            .collect { (priceText, budgetText) ->
+                val p = priceText.trim().toDoubleOrNull() ?: return@collect
+                val b = budgetText.trim().toDoubleOrNull() ?: return@collect
+                FoodStore.weightFromPrice(p, b)?.let {
+                    target.setTextIfChanged(it.formatInput())
+                }
+            }
+    }
+}

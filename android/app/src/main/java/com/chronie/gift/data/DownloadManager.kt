@@ -93,8 +93,12 @@ class AppDownloadManager(private val context: Context) {
         private var pendingReceiver: BroadcastReceiver? = null
 
         private fun unregister(context: Context) {
-            pendingReceiver?.let {
-                runCatching { context.applicationContext.unregisterReceiver(it) }
+            pendingReceiver?.let { receiver ->
+                try {
+                    context.applicationContext.unregisterReceiver(receiver)
+                } catch (_: IllegalArgumentException) {
+                    // The receiver was already unregistered; nothing left to clean up.
+                }
             }
             pendingReceiver = null
         }
