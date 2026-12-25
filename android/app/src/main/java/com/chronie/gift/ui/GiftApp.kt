@@ -15,6 +15,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -314,6 +315,9 @@ fun GiftApp() {
                         Scaffold(
                             modifier = Modifier.fillMaxSize(),
                             containerColor = MiuixTheme.colorScheme.surface,
+                            // The floating bar overlays edge-to-edge page content; it is positioned
+                            // via its own system-bar padding and must not create a bottom safe area.
+                            contentWindowInsets = WindowInsets(0),
                             bottomBar = {
                                 // Bottom liquid-glass nav bar — visible on narrow screens (< 600dp)
                                 AnimatedContent(
@@ -333,6 +337,8 @@ fun GiftApp() {
                                     label = "bottomNavTransition",
                                 ) { wide ->
                                     if (!wide && showNavBar) {
+                                        // Only the pill itself sits above the system gesture bar;
+                                        // the page content behind it stays full-bleed.
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxWidth()

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -84,8 +84,8 @@ import com.chronie.gift.ui.theme.GiftIcons
 import com.chronie.gift.ui.theme.GlassActionButton
 import com.chronie.gift.ui.theme.GlassSurfaceCard
 import com.chronie.gift.ui.theme.PageBackdrop
+import com.chronie.gift.ui.theme.floatingNavBarControlPadding
 import com.chronie.gift.ui.theme.rememberPageBackdrop
-import com.chronie.gift.ui.theme.reserveFloatingNavSpace
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -328,10 +328,12 @@ fun FoodScreen() {
                 )
             }
         },
+        // The floating nav bar overlays the page; do not reserve the bottom system-bar
+        // inset as a safe area, otherwise content stops above the liquid-glass bar.
         contentWindowInsets = if (hideInnerTopBar) {
             WindowInsets(0)
         } else {
-            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            WindowInsets.statusBars.union(WindowInsets.displayCutout)
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -359,7 +361,7 @@ fun FoodScreen() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .reserveFloatingNavSpace(isWideScreen = isWideShell)
+                    .floatingNavBarControlPadding(isWideScreen = isWideShell)
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -414,8 +416,6 @@ fun FoodScreen() {
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

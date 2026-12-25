@@ -40,7 +40,6 @@ import com.chronie.gift.ui.theme.GlassActionButton
 import com.chronie.gift.ui.theme.GlassSurfaceCard
 import com.chronie.gift.ui.theme.PageBackdrop
 import com.chronie.gift.ui.theme.rememberPageBackdrop
-import com.chronie.gift.ui.theme.reserveFloatingNavSpace
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.PullToRefresh
@@ -252,7 +251,6 @@ fun ContentArea(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .reserveFloatingNavSpace(isWideScreen = LocalShellIsWide.current)
             .padding(
                 top = paddingValues.calculateTopPadding(),
                 start = paddingValues.calculateStartPadding(LocalLayoutDirection.current),
@@ -418,10 +416,12 @@ fun AnswerKeysScreen() {
                 )
             }
         },
+        // Keep the bottom system-bar inset out of the content safe area so markdown
+        // flows behind the floating liquid-glass nav bar.
         contentWindowInsets = if (hideInnerTopBar) {
             WindowInsets(0)
         } else {
-            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            WindowInsets.statusBars.union(WindowInsets.displayCutout)
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {

@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -46,9 +46,9 @@ import com.chronie.gift.ui.theme.GiftIcons
 import com.chronie.gift.ui.theme.GlassActionButton
 import com.chronie.gift.ui.theme.GlassSurfaceCard
 import com.chronie.gift.ui.theme.PageBackdrop
+import com.chronie.gift.ui.theme.floatingNavBarScrollBottomPadding
 import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.ui.theme.rememberPageBackdrop
-import com.chronie.gift.ui.theme.reserveFloatingNavSpace
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -122,10 +122,11 @@ fun SettingsScreen(
                 )
             }
         },
+        // Content draws into the bottom navigation bar area behind the floating glass bar.
         contentWindowInsets = if (hideInnerTopBar) {
             WindowInsets(0)
         } else {
-            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+            WindowInsets.statusBars.union(WindowInsets.displayCutout)
         }
     ) { paddingValues ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -142,14 +143,13 @@ fun SettingsScreen(
                 ) {
                     Column(
                         modifier = (if (isWideScreen) Modifier.fillMaxWidth(0.8f) else Modifier.fillMaxWidth())
-                            .reserveFloatingNavSpace(isWideScreen = isWideScreen)
                             .nestedScroll(scrollBehavior.nestedScrollConnection)
                             .verticalScroll(rememberScrollState())
                             .padding(
                                 top = paddingValues.calculateTopPadding() + 8.dp,
                                 start = 16.dp,
                                 end = 16.dp,
-                                bottom = 24.dp
+                                bottom = 24.dp + floatingNavBarScrollBottomPadding(isWideScreen = isWideScreen)
                             ),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {

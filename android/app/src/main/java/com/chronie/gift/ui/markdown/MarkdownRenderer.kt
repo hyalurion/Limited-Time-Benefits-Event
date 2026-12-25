@@ -36,6 +36,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Scale
+import com.chronie.gift.ui.LocalShellIsWide
+import com.chronie.gift.ui.theme.floatingNavBarScrollBottomPadding
 import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.ui.theme.GiftIcons
 import com.chronie.gift.ui.theme.GlassSurfaceCard
@@ -92,13 +94,16 @@ fun MarkdownRenderer(
         return
     }
 
+    // Scroll content extends behind the floating glass bar; the bottom padding only
+    // guarantees the last block can be scrolled clear of it.
+    val bottomScrollPadding = 16.dp + floatingNavBarScrollBottomPadding(isWideScreen = LocalShellIsWide.current)
     SelectionContainer {
         LazyColumn(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 80.dp)
+            contentPadding = PaddingValues(bottom = bottomScrollPadding)
         ) {
             items(parseResult.nodes.size) { index ->
                 val node = parseResult.nodes[index]

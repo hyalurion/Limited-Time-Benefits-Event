@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -131,24 +135,41 @@ fun Modifier.glassSurface(
     )
 }
 
-/** Height of the floating bottom navigation bar plus a comfortable breathing gap. */
-private val FloatingNavBarReservedHeight = 80.dp
+/** Height of the floating bottom navigation bar (kept in sync with [com.chronie.gift.ui.components.FloatingBottomBar]). */
+val FloatingNavBarHeight = 64.dp
+
+/** Breathing gap between the floating bar and the bottom-most control or scroll item. */
+private val FloatingNavBarClearanceGap = 12.dp
 
 /**
- * Reserves room for the floating bottom navigation bar on narrow screens.
- * Root-tab screens are laid out underneath the floating bar, so their bottom-most
- * controls must stay above it instead of being occluded.
+ * Keeps a bottom-most control clear of the floating nav bar without shrinking the
+ * page's content area. The page background and content still extend behind the
+ * translucent bar, so the liquid glass samples real content instead of a blank strip.
  */
-fun Modifier.reserveFloatingNavSpace(isWideScreen: Boolean): Modifier =
+fun Modifier.floatingNavBarControlPadding(isWideScreen: Boolean): Modifier =
     this.then(
         if (isWideScreen) {
             Modifier
         } else {
             Modifier
                 .navigationBarsPadding()
-                .padding(bottom = FloatingNavBarReservedHeight)
+                .padding(bottom = FloatingNavBarHeight + FloatingNavBarClearanceGap)
         }
     )
+
+/**
+ * Extra bottom padding for scrollable content under the floating nav bar.
+ * Applied inside the scroll container so items flow behind the glass bar while the
+ * last item can still be scrolled clear of it.
+ */
+@Composable
+fun floatingNavBarScrollBottomPadding(isWideScreen: Boolean): Dp {
+    if (isWideScreen) return 0.dp
+    val navBarBottom = WindowInsets.navigationBars
+        .asPaddingValues(LocalDensity.current)
+        .calculateBottomPadding()
+    return FloatingNavBarHeight + FloatingNavBarClearanceGap + navBarBottom
+}
 
 /** Backdrop-sampled glass card, used in place of ordinary [top.yukonga.miuix.kmp.basic.Card]. */
 @Composable
