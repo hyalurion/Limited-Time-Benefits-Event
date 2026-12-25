@@ -1,6 +1,8 @@
 package com.chronie.gift.ui.screens
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -52,7 +54,9 @@ import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.MiuixPopupUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -463,9 +467,25 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
 
     var refreshTrigger by remember { mutableIntStateOf(0) }
 
+    // File-picker popup state is hoisted above the layout branches so it survives recomposition.
+    var showFileMenu by remember { mutableStateOf(false) }
+    var fileMenuAnchorBounds by remember { mutableStateOf(Rect.Zero) }
+    val fileMenuMounted = remember { mutableStateOf(false) }
+
+    LaunchedEffect(showFileMenu) {
+        if (showFileMenu) {
+            fileMenuMounted.value = true
+        } else if (fileMenuMounted.value) {
+            // Keep the popup host alive until GlassDropdownPopup finishes its exit arc.
+            delay(400)
+            fileMenuMounted.value = false
+        }
+    }
+
     val refreshData = suspend {
         setIsLoading(true)
         setErrorMessage(null)
+        showFileMenu = false
         try {
             val files = withContext(Dispatchers.IO) {
                 MarkdownApiClient.fetchMarkdownFiles(baseUrl)
@@ -526,7 +546,6 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
                         .padding(top = paddingValues.calculateTopPadding())
                 ) {
                     if (markdownFiles.isNotEmpty() && selectedFile != null) {
-                        val selectedIndex = markdownFiles.indexOf(selectedFile)
                         val (year, month, activity) = parseFilename(selectedFile)
                         val displayText = if (year.isNotEmpty() && month.isNotEmpty()) {
                             val monthName = getMonthName(month)
@@ -541,8 +560,9 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
                             selectedFile
                         }
 
-                        val showPopup = remember { mutableStateOf(false) }
-                        var anchorBounds by remember { mutableStateOf(Rect.Zero) }
+                        // Clear the top bar's progressive blur overhang so the selector never
+                        // appears merged into or overlapped by the title bar.
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         Box(
                             modifier = Modifier
@@ -553,9 +573,9 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
                                 backdrop = backdrop,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .onGloballyPositioned { anchorBounds = it.boundsInWindow() },
+                                    .onGloballyPositioned { fileMenuAnchorBounds = it.boundsInWindow() },
                                 insideMargin = PaddingValues(0.dp),
-                                onClick = { showPopup.value = true }
+                                onClick = { showFileMenu = true }
                             ) {
                                 Text(
                                     text = displayText,
@@ -566,41 +586,9 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
                                     textAlign = TextAlign.Center
                                 )
                             }
-
-                            GlassDropdownPopup(
-                                visuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(isDarkGlassTheme())),
-                                show = showPopup.value,
-                                onDismissRequest = { showPopup.value = false },
-                                anchorBounds = anchorBounds,
-                                backdrop = backdrop,
-                            ) {
-                                markdownFiles.forEachIndexed { index, file ->
-                                    val (itemYear, itemMonth, itemActivity) = parseFilename(file)
-                                    val itemDisplayText =
-                                        if (itemYear.isNotEmpty() && itemMonth.isNotEmpty()) {
-                                            val itemMonthName = getMonthName(itemMonth)
-                                            "${
-                                                stringResource(
-                                                    id = R.string.date_format,
-                                                    itemYear,
-                                                    itemMonthName
-                                                )
-                                            } ${if (itemActivity.isNotEmpty()) "$activityString$itemActivity" else ""}"
-                                        } else {
-                                            file
-                                        }
-
-                                    GlassPopupItem(
-                                        text = itemDisplayText,
-                                        selected = selectedIndex == index,
-                                        onClick = {
-                                            setSelectedFile(markdownFiles[index])
-                                            showPopup.value = false
-                                        }
-                                    )
-                                }
-                            }
                         }
+
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
 
                     Box(
@@ -643,6 +631,57 @@ fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
                                 backdrop = backdrop,
                                 onRetry = { refreshTrigger++ }
                             )
+                        }
+                    }
+                }
+            }
+
+            // Host the dropdown in the root Scaffold popup layer. Keeping it out of the
+            // selector's Box prevents the menu from inflating the column and pushing the
+            // document content off screen while the menu is open.
+            if (isSmallScreen && fileMenuMounted.value && markdownFiles.isNotEmpty() && selectedFile != null) {
+                val selectedIndex = markdownFiles.indexOf(selectedFile)
+                MiuixPopupUtils.Companion.PopupLayout(
+                    visible = fileMenuMounted,
+                    enableWindowDim = false,
+                    enableBackHandler = false,
+                    enterTransition = EnterTransition.None,
+                    exitTransition = ExitTransition.None,
+                    renderInRootScaffold = true,
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        GlassDropdownPopup(
+                            visuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(isDarkGlassTheme())),
+                            show = showFileMenu,
+                            onDismissRequest = { showFileMenu = false },
+                            anchorBounds = fileMenuAnchorBounds,
+                            backdrop = backdrop,
+                        ) {
+                            markdownFiles.forEachIndexed { index, file ->
+                                val (itemYear, itemMonth, itemActivity) = parseFilename(file)
+                                val itemDisplayText =
+                                    if (itemYear.isNotEmpty() && itemMonth.isNotEmpty()) {
+                                        val itemMonthName = getMonthName(itemMonth)
+                                        "${
+                                            stringResource(
+                                                id = R.string.date_format,
+                                                itemYear,
+                                                itemMonthName
+                                            )
+                                        } ${if (itemActivity.isNotEmpty()) "$activityString$itemActivity" else ""}"
+                                    } else {
+                                        file
+                                    }
+
+                                GlassPopupItem(
+                                    text = itemDisplayText,
+                                    selected = selectedIndex == index,
+                                    onClick = {
+                                        setSelectedFile(markdownFiles[index])
+                                        showFileMenu = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
