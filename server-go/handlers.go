@@ -11,16 +11,18 @@ import (
 )
 
 type HandlerConfig struct {
-	dataDir string
-	apkDir  string
-	cache   *Cache
+	dataDir         string
+	apkDir          string
+	miniprogramsDir string
+	cache           *Cache
 }
 
-func NewHandlerConfig(dataDir, apkDir string, cache *Cache) *HandlerConfig {
+func NewHandlerConfig(dataDir, apkDir, miniprogramsDir string, cache *Cache) *HandlerConfig {
 	return &HandlerConfig{
-		dataDir: dataDir,
-		apkDir:  apkDir,
-		cache:   cache,
+		dataDir:         dataDir,
+		apkDir:          apkDir,
+		miniprogramsDir: miniprogramsDir,
+		cache:           cache,
 	}
 }
 

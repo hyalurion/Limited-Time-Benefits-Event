@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+android
+server-go/*.exe
+server-go/gift-server-test.exe
+**/*.apk
+**/.gradle
+**/build
+**/node_modules
+更新说明.txt
+wheel_preview.html

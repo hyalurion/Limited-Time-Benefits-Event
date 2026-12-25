@@ -1,0 +1,11 @@
+{
+  "id": "quick-note",
+  "name": "随手记",
+  "description": "使用原生存储与布局 API 的轻量便签小程序",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "category": "效率",
+  "author": "Yorozuya",
+  "permissions": ["storage", "clipboard"]
+}

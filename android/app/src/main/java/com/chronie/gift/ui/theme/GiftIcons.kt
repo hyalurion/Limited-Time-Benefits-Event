@@ -5,10 +5,13 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Edit
 import top.yukonga.miuix.kmp.icon.symbol.Error1
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
 import top.yukonga.miuix.kmp.icon.symbol.File
+import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.Help
 import top.yukonga.miuix.kmp.icon.symbol.Link
 import top.yukonga.miuix.kmp.icon.symbol.ListView
@@ -18,7 +21,9 @@ import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.icon.symbol.Pause
 import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.SearchDevice
+import top.yukonga.miuix.kmp.icon.symbol.Starred
 import top.yukonga.miuix.kmp.icon.symbol.SelectAll
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Share
@@ -35,7 +40,11 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 object GiftIcons {
     val Home: ImageVector by lazy { MiuixIcons.Symbol.SearchDevice.toImageVector() }
     val Answers: ImageVector by lazy { MiuixIcons.Symbol.File.toImageVector() }
+    val MiniPrograms: ImageVector by lazy { MiuixIcons.Symbol.GridView.toImageVector() }
     val Settings: ImageVector by lazy { MiuixIcons.Symbol.Settings.toImageVector() }
+    val Search: ImageVector by lazy { MiuixIcons.Symbol.Search.toImageVector() }
+    val Star: ImageVector by lazy { MiuixIcons.Symbol.Starred.toImageVector() }
+    val StarFilled: ImageVector by lazy { MiuixIcons.Symbol.FavoritesFill.toImageVector() }
     val Share: ImageVector by lazy { MiuixIcons.Symbol.Share.toImageVector() }
     val Help: ImageVector by lazy { MiuixIcons.Symbol.Help.toImageVector() }
     val Error: ImageVector by lazy { MiuixIcons.Symbol.Error1.toImageVector() }
@@ -43,6 +52,7 @@ object GiftIcons {
     val Refresh: ImageVector by lazy { MiuixIcons.Symbol.Refresh.toImageVector() }
     val Ok: ImageVector by lazy { MiuixIcons.Symbol.Ok.toImageVector() }
     val Back: ImageVector by lazy { MiuixIcons.Symbol.Back.toImageVector() }
+    val Close: ImageVector by lazy { MiuixIcons.Symbol.Close1.toImageVector() }
     val Delete: ImageVector by lazy { MiuixIcons.Symbol.Delete.toImageVector() }
     val Edit: ImageVector by lazy { MiuixIcons.Symbol.Edit.toImageVector() }
     val ChevronForward: ImageVector by lazy { MiuixIcons.Symbol.ChevronForward.toImageVector() }

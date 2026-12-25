@@ -22,7 +22,9 @@ func (w *gzipResponseWriter) Write(b []byte) (int, error) {
 
 func gzipHandler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		// Range requests must stay uncompressed so byte offsets remain valid.
+		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") ||
+			r.Header.Get("Range") != "" {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -36,17 +38,29 @@ func gzipHandler(next http.Handler) http.Handler {
 	})
 }
 
+// envDir returns the environment override for a directory, falling back to the
+// default relative path. This keeps local development paths unchanged while
+// allowing the container to mount directories at absolute locations.
+func envDir(key, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+		return value
+	}
+	return fallback
+}
+
 func main() {
 	serverDir, err := os.Getwd()
 	if err != nil {
 		log.Fatal("Failed to get working directory:", err)
 	}
 
-	dataDir := filepath.Join(serverDir, "..", "server", "data")
-	apkDir := filepath.Join(serverDir, "..", "server", "apk")
+	dataDir := envDir("DATA_DIR", filepath.Join(serverDir, "..", "server", "data"))
+	apkDir := envDir("APK_DIR", filepath.Join(serverDir, "..", "server", "apk"))
+	miniprogramsDir := envDir("MINIPROGRAMS_DIR", filepath.Join(serverDir, "..", "server", "miniprograms"))
+	staticRoot := envDir("STATIC_ROOT", filepath.Join(serverDir, ".."))
 
 	cache := NewCache(60 * time.Second)
-	handlerConfig := NewHandlerConfig(dataDir, apkDir, cache)
+	handlerConfig := NewHandlerConfig(dataDir, apkDir, miniprogramsDir, cache)
 
 	mux := http.NewServeMux()
 
@@ -54,9 +68,17 @@ func main() {
 	mux.HandleFunc("/api/download_apk/{filename}", handlerConfig.downloadApkFileHandler)
 	mux.HandleFunc("/api/outdate-test/markdown", handlerConfig.listMarkdownHandler)
 	mux.HandleFunc("/api/outdate-test/markdown/{filename}", handlerConfig.getMarkdownFileHandler)
+	mux.HandleFunc("/api/miniprograms", handlerConfig.listMiniProgramsHandler)
+	mux.HandleFunc("/api/miniprograms/_sdk/{path...}", handlerConfig.serveSdkFileHandler)
+	mux.HandleFunc("/api/miniprograms/{id}/{path...}", handlerConfig.serveMiniProgramFileHandler)
+	mux.HandleFunc("/api/miniprograms/{id}", handlerConfig.serveMiniProgramFileHandler)
 
-	rootDir := filepath.Join(serverDir, "..")
-	fileServer := http.FileServer(http.Dir(rootDir))
+	// Dedicated health endpoint for container orchestration.
+	mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
+		sendJSON(w, http.StatusOK, map[string]interface{}{"success": true, "status": "ok"})
+	})
+
+	fileServer := http.FileServer(http.Dir(staticRoot))
 
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, ".flac") {
@@ -74,6 +96,7 @@ func main() {
 
 	log.Printf("Server started, accessible at: http://0.0.0.0:%s", port)
 	log.Printf("Local access: http://localhost:%s", port)
+	log.Printf("Mini-programs directory: %s", miniprogramsDir)
 
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, wrappedHandler))
 }

@@ -3,6 +3,7 @@
     <string name="activity">活動</string>
     <string name="tab_home">今天吃什麼</string>
     <string name="tab_answers">文件</string>
+    <string name="tab_mini_programs">小程序</string>
     <string name="tab_settings">設定</string>
     <string name="general_settings_title">通用設定</string>
     <string name="language_settings">語言</string>
@@ -185,4 +186,31 @@
     <string name="server_address_reset">恢復預設</string>
     <string name="server_address_invalid">請輸入有效的 http(s) 位址</string>
     <string name="server_address_saved">伺服器位址已儲存</string>
+
+    <!-- Mini programs -->
+    <string name="mini_programs_title">小程序</string>
+    <string name="mini_programs_search_hint">搜尋小程序</string>
+    <string name="mini_programs_recent">最近開啟</string>
+    <string name="mini_programs_all">全部小程序</string>
+    <string name="mini_programs_starred">收藏</string>
+    <string name="mini_programs_filter_all">全部</string>
+    <string name="mini_programs_filter_starred">已收藏</string>
+    <string name="mini_programs_empty">暫無小程序，請確認伺服器已託管靜態檔案</string>
+    <string name="mini_programs_search_empty">沒有符合的小程序</string>
+    <string name="mini_programs_recent_empty">還沒有開啟紀錄</string>
+    <string name="mini_programs_star_empty">還沒有收藏的小程序</string>
+    <string name="mini_programs_error">無法載入小程序列表，請確認伺服器可存取</string>
+    <string name="mini_programs_retry">重試</string>
+    <string name="mini_programs_clear_recent">清空紀錄</string>
+    <string name="mini_programs_star">收藏</string>
+    <string name="mini_programs_unstar">取消收藏</string>
+    <string name="mini_programs_loading">正在載入…</string>
+    <string name="mini_programs_back">返回</string>
+    <string name="mini_programs_more">更多</string>
+    <string name="mini_programs_reload">重新整理</string>
+    <string name="mini_programs_open_external">在瀏覽器開啟</string>
+    <string name="mini_programs_cancel">取消</string>
+    <string name="mini_programs_confirm">確定</string>
+    <string name="mini_programs_close">關閉</string>
+    <string name="mini_programs_load_failed">小程序載入失敗</string>
 </resources>

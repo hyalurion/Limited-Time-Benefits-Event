@@ -3,6 +3,7 @@
     <string name="activity">Event</string>
     <string name="tab_home">What to Eat</string>
     <string name="tab_answers">Notes</string>
+    <string name="tab_mini_programs">Mini Apps</string>
     <string name="tab_settings">Settings</string>
     <string name="general_settings_title">General</string>
     <string name="language_settings">Language</string>
@@ -185,4 +186,31 @@
     <string name="server_address_reset">Reset</string>
     <string name="server_address_invalid">Enter a valid http(s) URL</string>
     <string name="server_address_saved">Server address saved</string>
+
+    <!-- Mini programs -->
+    <string name="mini_programs_title">Mini Apps</string>
+    <string name="mini_programs_search_hint">Search mini apps</string>
+    <string name="mini_programs_recent">Recently opened</string>
+    <string name="mini_programs_all">All mini apps</string>
+    <string name="mini_programs_starred">Starred</string>
+    <string name="mini_programs_filter_all">All</string>
+    <string name="mini_programs_filter_starred">Starred</string>
+    <string name="mini_programs_empty">No mini apps found on the server</string>
+    <string name="mini_programs_search_empty">No matching mini apps</string>
+    <string name="mini_programs_recent_empty">No open history yet</string>
+    <string name="mini_programs_star_empty">No starred mini apps yet</string>
+    <string name="mini_programs_error">Unable to load mini apps, check the server</string>
+    <string name="mini_programs_retry">Retry</string>
+    <string name="mini_programs_clear_recent">Clear history</string>
+    <string name="mini_programs_star">Star</string>
+    <string name="mini_programs_unstar">Unstar</string>
+    <string name="mini_programs_loading">Loading…</string>
+    <string name="mini_programs_back">Back</string>
+    <string name="mini_programs_more">More</string>
+    <string name="mini_programs_reload">Reload</string>
+    <string name="mini_programs_open_external">Open in browser</string>
+    <string name="mini_programs_cancel">Cancel</string>
+    <string name="mini_programs_confirm">OK</string>
+    <string name="mini_programs_close">Close</string>
+    <string name="mini_programs_load_failed">Failed to load mini app</string>
 </resources>

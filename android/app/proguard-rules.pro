@@ -46,6 +46,11 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+-keepattributes JavascriptInterface
+-keepclassmembers class com.chronie.gift.ui.miniprogram.MiniProgramBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
 -keepattributes *Annotation*
 -keepattributes Signature
 -keepattributes InnerClasses

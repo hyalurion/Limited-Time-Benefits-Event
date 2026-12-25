@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 object TabIds {
     const val HOME = "home"
     const val ANSWERS = "answers"
+    const val MINI_PROGRAMS = "mini_programs"
     const val SETTINGS = "settings"
 }
 
@@ -49,9 +50,18 @@ data object AnswersKey : TabNavKey {
 }
 
 @Serializable
+data object MiniProgramsKey : TabNavKey {
+    override val tabId: String get() = TabIds.MINI_PROGRAMS
+}
+
+@Serializable
 data object SettingsKey : TabNavKey {
     override val tabId: String get() = TabIds.SETTINGS
 }
+
+/** WebView runner for a hosted mini-program, pushed on top of [MiniProgramsKey]. */
+@Serializable
+data class MiniProgramRunnerKey(val id: String, val entry: String = "index.html") : GiftNavKey
 
 /** Open source licenses, pushed on top of [SettingsKey]. */
 @Serializable
@@ -68,12 +78,12 @@ data object ServerStatusKey : GiftNavKey
 /**
  * Tabs in the order they are rendered by the floating bottom bar.
  *
- * The "What to eat" wheel is the home tab, so the list only holds three entries.
+ * "Mini Programs" sits between "Files" and "Settings" as the third entry.
  * A tab id that is no longer present (for instance the "food" tab of a build that
  * predates this layout) resolves to [HomeKey] through [tabKeyOf], which means an
  * in-place update lands on the wheel instead of an empty screen.
  */
-val TAB_KEYS: List<TabNavKey> = listOf(HomeKey, AnswersKey, SettingsKey)
+val TAB_KEYS: List<TabNavKey> = listOf(HomeKey, AnswersKey, MiniProgramsKey, SettingsKey)
 
 /** Maps a persisted [TabIds] value back to its key, falling back to [HomeKey]. */
 fun tabKeyOf(tabId: String?): TabNavKey = TAB_KEYS.firstOrNull { it.tabId == tabId } ?: HomeKey

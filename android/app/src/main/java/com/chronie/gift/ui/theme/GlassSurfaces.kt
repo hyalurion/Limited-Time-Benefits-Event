@@ -66,31 +66,30 @@ fun rememberPageBackdrop(): LayerBackdrop {
     val surface = MiuixTheme.colorScheme.surface
     val primary = MiuixTheme.colorScheme.primary
     val secondary = MiuixTheme.colorScheme.secondaryContainer
+    val tertiary = MiuixTheme.colorScheme.tertiaryContainer
     val isDark = isDarkGlassTheme()
-    val primaryAlpha = if (isDark) 0.07f else 0.10f
-    val secondaryAlpha = if (isDark) 0.09f else 0.22f
+    val primaryAlpha = if (isDark) 0.16f else 0.20f
+    val secondaryAlpha = if (isDark) 0.18f else 0.34f
+    val tertiaryAlpha = if (isDark) 0.12f else 0.24f
     return rememberLayerBackdrop(
         backgroundColor = surface,
         onDrawUnderlay = {
-            val radius = maxOf(size.width, size.height) * 0.65f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(primary.copy(alpha = primaryAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.15f, size.height * 0.08f),
+            val radius = maxOf(size.width, size.height) * 0.72f
+            listOf(
+                Triple(Offset(size.width * 0.12f, size.height * 0.08f), primary, primaryAlpha),
+                Triple(Offset(size.width * 0.92f, size.height * 0.72f), secondary, secondaryAlpha),
+                Triple(Offset(size.width * 0.35f, size.height * 0.98f), tertiary, tertiaryAlpha),
+            ).forEach { (center, color, alpha) ->
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                        center = center,
+                        radius = radius,
+                    ),
+                    center = center,
                     radius = radius,
-                ),
-                center = Offset(size.width * 0.15f, size.height * 0.08f),
-                radius = radius,
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(secondary.copy(alpha = secondaryAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.78f),
-                    radius = radius,
-                ),
-                center = Offset(size.width * 0.88f, size.height * 0.78f),
-                radius = radius,
-            )
+                )
+            }
         },
     )
 }

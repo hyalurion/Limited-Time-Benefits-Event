@@ -3,6 +3,7 @@
     <string name="activity">イベント</string>
     <string name="tab_home">今日のご飯</string>
     <string name="tab_answers">ファイル</string>
+    <string name="tab_mini_programs">ミニアプリ</string>
     <string name="tab_settings">設定</string>
     <string name="general_settings_title">一般設定</string>
     <string name="language_settings">言語</string>
@@ -185,4 +186,31 @@
     <string name="server_address_reset">既定値に戻す</string>
     <string name="server_address_invalid">有効な http(s) URL を入力してください</string>
     <string name="server_address_saved">サーバー設定を保存しました</string>
+
+    <!-- Mini programs -->
+    <string name="mini_programs_title">ミニアプリ</string>
+    <string name="mini_programs_search_hint">ミニアプリを検索</string>
+    <string name="mini_programs_recent">最近開いた</string>
+    <string name="mini_programs_all">すべてのミニアプリ</string>
+    <string name="mini_programs_starred">お気に入り</string>
+    <string name="mini_programs_filter_all">すべて</string>
+    <string name="mini_programs_filter_starred">お気に入り</string>
+    <string name="mini_programs_empty">サーバーにミニアプリがありません</string>
+    <string name="mini_programs_search_empty">該当するミニアプリがありません</string>
+    <string name="mini_programs_recent_empty">履歴はまだありません</string>
+    <string name="mini_programs_star_empty">お気に入りはまだありません</string>
+    <string name="mini_programs_error">ミニアプリ一覧を読み込めません</string>
+    <string name="mini_programs_retry">再試行</string>
+    <string name="mini_programs_clear_recent">履歴を消去</string>
+    <string name="mini_programs_star">お気に入り</string>
+    <string name="mini_programs_unstar">お気に入り解除</string>
+    <string name="mini_programs_loading">読み込み中…</string>
+    <string name="mini_programs_back">戻る</string>
+    <string name="mini_programs_more">その他</string>
+    <string name="mini_programs_reload">更新</string>
+    <string name="mini_programs_open_external">ブラウザで開く</string>
+    <string name="mini_programs_cancel">キャンセル</string>
+    <string name="mini_programs_confirm">OK</string>
+    <string name="mini_programs_close">閉じる</string>
+    <string name="mini_programs_load_failed">ミニアプリの読み込みに失敗しました</string>
 </resources>

@@ -1,0 +1,26 @@
+services:
+  gift-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gift-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3002}:3002"
+    environment:
+      PORT: "3002"
+      DATA_DIR: /app/server/data
+      APK_DIR: /app/server/apk
+      MINIPROGRAMS_DIR: /app/server/miniprograms
+      STATIC_ROOT: /app
+      TZ: Asia/Shanghai
+    volumes:
+      - ./server/miniprograms:/app/server/miniprograms:ro
+      - ./server/data:/app/server/data
+      - ./server/apk:/app/server/apk
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/api/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3

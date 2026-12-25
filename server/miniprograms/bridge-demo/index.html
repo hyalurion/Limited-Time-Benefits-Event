@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>原生能力演示</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="badge">GiftMiniProgram SDK</div>
+      <h1>原生能力演示</h1>
+      <p>纯 Web 页面通过桥接 API 调用 Android 原生组件、功能与布局。</p>
+      <div id="env" class="env">正在读取运行环境…</div>
+    </header>
+
+    <section>
+      <h2>原生组件</h2>
+      <div class="grid">
+        <button data-action="toast">Toast 提示</button>
+        <button data-action="loading">Loading 加载</button>
+        <button data-action="dialog">Dialog 对话框</button>
+        <button data-action="sheet">ActionSheet 菜单</button>
+        <button data-action="title">修改标题栏</button>
+        <button data-action="tabbar">切换原生底栏</button>
+        <button data-action="pull">开启下拉刷新</button>
+        <button data-action="back">返回列表</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>原生功能</h2>
+      <div class="grid">
+        <button data-action="storage">存储读写</button>
+        <button data-action="clipboard">剪贴板</button>
+        <button data-action="share">系统分享</button>
+        <button data-action="vibrate">触感反馈</button>
+        <button data-action="star">收藏当前小程序</button>
+        <button data-action="request">原生请求 /api/health</button>
+        <button data-action="open-other">打开另一小程序</button>
+        <button data-action="system">系统信息</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>原生布局</h2>
+      <div class="grid">
+        <button data-action="layout-compact">紧凑圆角布局</button>
+        <button data-action="layout-wide">通栏沉浸布局</button>
+        <button data-action="insets">读取安全区域</button>
+        <button data-action="orientation">切换横竖屏</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Miuix 液态玻璃组件</h2>
+      <div class="grid">
+        <button data-action="glass-layer">展示玻璃组件层</button>
+        <button data-action="glass-toolbar">悬浮工具栏 / FAB</button>
+        <button data-action="glass-sheet">玻璃 BottomSheet</button>
+        <button data-action="glass-clear">清除玻璃组件</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>调用日志</h2>
+      <pre id="log" class="log">等待操作…</pre>
+    </section>
+  </div>
+
+  <script src="/api/miniprograms/_sdk/bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

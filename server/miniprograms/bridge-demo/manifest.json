@@ -1,0 +1,11 @@
+{
+  "id": "bridge-demo",
+  "name": "原生能力演示",
+  "description": "体验原生标题栏、弹窗、动作面板、布局、存储与局域网请求 API",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "category": "开发工具",
+  "author": "Yorozuya",
+  "permissions": ["storage", "clipboard", "network", "share", "vibrate"]
+}

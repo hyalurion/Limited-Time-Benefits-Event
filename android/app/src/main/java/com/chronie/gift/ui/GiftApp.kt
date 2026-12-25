@@ -48,6 +48,7 @@ import com.chronie.gift.R
 import com.chronie.gift.data.AppDownloadManager
 import com.chronie.gift.data.ApkInstaller
 import com.chronie.gift.data.LanguageManager
+import com.chronie.gift.data.MiniProgramStore
 import com.chronie.gift.data.ServerConfig
 import com.chronie.gift.data.TabManager
 import com.chronie.gift.data.ThemeManager
@@ -60,6 +61,8 @@ import com.chronie.gift.ui.navigation.AnswersKey
 import com.chronie.gift.ui.navigation.FoodSettingsKey
 import com.chronie.gift.ui.navigation.HomeKey
 import com.chronie.gift.ui.navigation.LicensesKey
+import com.chronie.gift.ui.navigation.MiniProgramRunnerKey
+import com.chronie.gift.ui.navigation.MiniProgramsKey
 import com.chronie.gift.ui.navigation.SettingsKey
 import com.chronie.gift.ui.navigation.ServerStatusKey
 import com.chronie.gift.ui.navigation.TAB_KEYS
@@ -71,6 +74,8 @@ import com.chronie.gift.ui.screens.AnswerKeysScreen
 import com.chronie.gift.ui.screens.FoodScreen
 import com.chronie.gift.ui.screens.FoodSettingsScreen
 import com.chronie.gift.ui.screens.LicensesScreen
+import com.chronie.gift.ui.screens.MiniProgramRunnerScreen
+import com.chronie.gift.ui.screens.MiniProgramsScreen
 import com.chronie.gift.ui.screens.ServerStatusScreen
 import com.chronie.gift.ui.screens.SettingsScreen
 import com.chronie.gift.ui.theme.GiftIcons
@@ -114,6 +119,7 @@ fun GiftApp() {
 
     // Tab management
     val tabManager = remember { TabManager(context) }
+    val miniProgramStore = remember { MiniProgramStore(context) }
     val savedTab = remember { tabManager.getSavedTab() }
 
     // Initial back stack: the home tab is always the root so that back always leads there, and the
@@ -355,11 +361,11 @@ fun GiftApp() {
                                                     onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
                                                 },
                                                 backdrop = backdrop,
-                                                tabsCount = 3,
+                                                tabsCount = 4,
                                                 mode = navMode,
                                                 autoWidth = true,
                                                 isTopMode = false,
-                                                contentGap = 12.dp,
+                                                contentGap = 8.dp,
                                             ) {
                                                 FloatingBottomBarItem(
                                                     onClick = { onTabSelected(HomeKey) },
@@ -393,8 +399,23 @@ fun GiftApp() {
                                                     )
                                                 }
                                                 FloatingBottomBarItem(
-                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    onClick = { onTabSelected(MiniProgramsKey) },
                                                     tabIndex = 2,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = GiftIcons.MiniPrograms,
+                                                        contentDescription = stringResource(R.string.tab_mini_programs),
+                                                    )
+                                                    Text(
+                                                        stringResource(R.string.tab_mini_programs),
+                                                        fontSize = 11.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    tabIndex = 3,
                                                 ) {
                                                     Icon(
                                                         imageVector = GiftIcons.Settings,
@@ -447,7 +468,7 @@ fun GiftApp() {
                                                     onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
                                                 },
                                                 backdrop = backdrop,
-                                                tabsCount = 3,
+                                                tabsCount = 4,
                                                 mode = navMode,
                                                 autoWidth = true,
                                                 isTopMode = true,
@@ -478,8 +499,20 @@ fun GiftApp() {
                                                     )
                                                 }
                                                 FloatingBottomBarItem(
-                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    onClick = { onTabSelected(MiniProgramsKey) },
                                                     tabIndex = 2,
+                                                ) {
+                                                    Text(
+                                                        stringResource(R.string.tab_mini_programs),
+                                                        fontSize = 14.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    tabIndex = 3,
                                                 ) {
                                                     Text(
                                                         stringResource(R.string.tab_settings),
@@ -551,6 +584,27 @@ fun GiftApp() {
                                         }
                                         entry<AnswersKey> {
                                             AnswerKeysScreen()
+                                        }
+                                        entry<MiniProgramsKey> {
+                                            MiniProgramsScreen(
+                                                stateVersion = backStack.size,
+                                                onOpen = { manifest ->
+                                                    miniProgramStore.recordOpen(manifest.id)
+                                                    navigator.push(
+                                                        MiniProgramRunnerKey(manifest.id, manifest.entry),
+                                                    )
+                                                },
+                                            )
+                                        }
+                                        entry<MiniProgramRunnerKey> { key ->
+                                            MiniProgramRunnerScreen(
+                                                navKey = key,
+                                                onBack = { navigator.pop() },
+                                                onOpenMiniProgram = { id ->
+                                                    miniProgramStore.recordOpen(id)
+                                                    navigator.replaceTop(MiniProgramRunnerKey(id))
+                                                },
+                                            )
                                         }
                                         entry<SettingsKey> {
                                             SettingsScreen(
