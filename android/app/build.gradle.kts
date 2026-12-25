@@ -114,7 +114,9 @@ val generateLicenseInfo = tasks.register("generateLicenseInfo") {
 android {
     namespace = "com.chronie.gift"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     signingConfigs {
@@ -164,7 +166,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            kotlin.srcDirs(licenseGenRoot)
+            kotlin.directories.add(licenseGenRoot.absolutePath)
         }
     }
 }

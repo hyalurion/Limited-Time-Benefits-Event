@@ -747,10 +747,10 @@ private suspend fun pixelCopyWindow(
         }
         if (cont.isActive) {
             if (result == PixelCopy.SUCCESS) {
-                cont.resume(bitmap, null)
+                cont.resume(bitmap) { cause, _, _ -> null?.let { it(cause) } }
             } else {
                 bitmap.recycle()
-                cont.resume(null, null)
+                cont.resume(null) { cause, _, _ -> null?.let { it(cause) } }
             }
         }
     }, Handler(Looper.getMainLooper()))
