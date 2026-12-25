@@ -15,3 +15,4 @@ server-go/gift-server.exe
 server/data/*
 server-go/gift-server-test.exe
 server/apk/release/
+android/app/release/mapping.txt

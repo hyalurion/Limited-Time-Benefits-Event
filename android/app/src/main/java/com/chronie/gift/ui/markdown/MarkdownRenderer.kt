@@ -5,24 +5,20 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.state.ToggleableState
+import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Music
-import top.yukonga.miuix.kmp.icon.extended.Pause
-import top.yukonga.miuix.kmp.icon.extended.Play
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +36,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Scale
+import com.chronie.gift.ui.theme.isDarkGlassTheme
+import com.chronie.gift.ui.theme.GiftIcons
+import com.chronie.gift.ui.theme.GlassSurfaceCard
+import com.chronie.gift.ui.theme.glassSurface
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import com.chronie.gift.R
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +50,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MarkdownRenderer(
     markdown: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -102,7 +105,8 @@ fun MarkdownRenderer(
                 RenderNode(
                     node = node,
                     onLinkClick = { url -> uriHandler.openUri(url) },
-                    context = context
+                    context = context,
+                    backdrop = backdrop
                 )
             }
         }
@@ -118,23 +122,24 @@ private data class ParseResult(
 private fun RenderNode(
     node: MarkdownNode,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     when (node) {
-        is Paragraph -> RenderParagraph(node, onLinkClick, context)
+        is Paragraph -> RenderParagraph(node, onLinkClick, context, backdrop)
         is Heading -> RenderHeading(node, onLinkClick)
         is TextNode -> RenderTextNode(node)
-        is Link -> RenderLink(node, onLinkClick, context)
-        is Image -> RenderImage(node, context)
-        is Audio -> RenderAudio(node, context)
-        is Video -> RenderVideo(node)
-        is UnorderedList -> RenderUnorderedList(node, onLinkClick, context)
-        is OrderedList -> RenderOrderedList(node, onLinkClick, context)
-        is CodeBlock -> RenderCodeBlock(node)
-        is Blockquote -> RenderBlockquote(node, onLinkClick, context)
+        is Link -> RenderLink(node, onLinkClick, context, backdrop)
+        is Image -> RenderImage(node, context, backdrop)
+        is Audio -> RenderAudio(node, context, backdrop)
+        is Video -> RenderVideo(node, backdrop)
+        is UnorderedList -> RenderUnorderedList(node, onLinkClick, context, backdrop)
+        is OrderedList -> RenderOrderedList(node, onLinkClick, context, backdrop)
+        is CodeBlock -> RenderCodeBlock(node, backdrop)
+        is Blockquote -> RenderBlockquote(node, onLinkClick, context, backdrop)
         HorizontalRule -> RenderHorizontalRule()
-        is Table -> RenderTable(node, onLinkClick, context)
-        is ListItem -> RenderListItem(node, onLinkClick, context)
+        is Table -> RenderTable(node, onLinkClick, context, backdrop)
+        is ListItem -> RenderListItem(node, onLinkClick, context, backdrop)
         is MathFormula -> RenderMathFormula(node.formula, node.isBlock)
         is ChemicalFormula -> RenderChemicalFormula(node.formula)
     }
@@ -144,7 +149,8 @@ private fun RenderNode(
 private fun RenderListItem(
     listItem: ListItem,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -197,12 +203,12 @@ private fun RenderListItem(
                         is Image -> {
                             RenderAccumulatedNodes(currentTextNodes)
                             currentTextNodes = emptyList()
-                            RenderImage(child, context)
+                            RenderImage(child, context, backdrop)
                         }
                         else -> {
                             RenderAccumulatedNodes(currentTextNodes)
                             currentTextNodes = emptyList()
-                            RenderNode(child, onLinkClick, context)
+                            RenderNode(child, onLinkClick, context, backdrop)
                         }
                     }
                 }
@@ -217,7 +223,7 @@ private fun RenderListItem(
             )
 
             listItem.children.filterIsInstance<Image>().forEach { image ->
-                RenderImage(image, context)
+                RenderImage(image, context, backdrop)
             }
         }
     }
@@ -227,7 +233,8 @@ private fun RenderListItem(
 private fun RenderParagraph(
     paragraph: Paragraph,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     val hasBlockFormula = paragraph.children.any { it is MathFormula && it.isBlock }
 
@@ -267,12 +274,12 @@ private fun RenderParagraph(
                     is Image -> {
                         RenderAccumulatedNodes(currentTextNodes)
                         currentTextNodes = emptyList()
-                        RenderImage(child, context)
+                        RenderImage(child, context, backdrop)
                     }
                     else -> {
                         RenderAccumulatedNodes(currentTextNodes)
                         currentTextNodes = emptyList()
-                        RenderNode(child, onLinkClick, context)
+                        RenderNode(child, onLinkClick, context, backdrop)
                     }
                 }
             }
@@ -287,7 +294,7 @@ private fun RenderParagraph(
         )
 
         paragraph.children.filterIsInstance<Image>().forEach { image ->
-            RenderImage(image, context)
+            RenderImage(image, context, backdrop)
         }
     }
 }
@@ -554,7 +561,8 @@ private fun RenderTextNode(textNode: TextNode) {
 private fun RenderLink(
     link: Link,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     val hasImage = link.children.any { it is Image }
     val hasText = link.children.any { it is TextNode }
@@ -568,7 +576,7 @@ private fun RenderLink(
             Column(modifier = Modifier.fillMaxWidth()) {
                 link.children.forEach { child ->
                     when (child) {
-                        is Image -> RenderImage(child, context)
+                        is Image -> RenderImage(child, context, backdrop)
                         is TextNode -> Text(
                             text = child.text,
                             style = MiuixTheme.textStyles.main.copy(
@@ -576,7 +584,7 @@ private fun RenderLink(
                                 textDecoration = TextDecoration.Underline
                             )
                         )
-                        else -> RenderNode(child, onLinkClick, context)
+                        else -> RenderNode(child, onLinkClick, context, backdrop)
                     }
                 }
             }
@@ -604,10 +612,11 @@ private fun RenderLink(
 }
 
 @Composable
-private fun RenderImage(image: Image, context: Context) {
+private fun RenderImage(image: Image, context: Context, backdrop: Backdrop?) {
     var imageError by remember { mutableStateOf(false) }
 
-    Card(
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 12.dp
     ) {
@@ -669,7 +678,7 @@ private fun RenderImage(image: Image, context: Context) {
 }
 
 @Composable
-private fun RenderAudio(audio: Audio, context: Context) {
+private fun RenderAudio(audio: Audio, context: Context, backdrop: Backdrop?) {
     var isPlaying by remember { mutableStateOf(false) }
     var isPrepared by remember { mutableStateOf(false) }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -704,7 +713,8 @@ private fun RenderAudio(audio: Audio, context: Context) {
         }
     }
 
-    Card(
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth().height(80.dp),
         cornerRadius = 8.dp
     ) {
@@ -714,7 +724,7 @@ private fun RenderAudio(audio: Audio, context: Context) {
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Icon(
-                imageVector = MiuixIcons.Music,
+                imageVector = GiftIcons.Music,
                 contentDescription = "Audio",
                 modifier = Modifier.size(48.dp),
                 tint = MiuixTheme.colorScheme.onSurfaceContainerVariant
@@ -744,8 +754,10 @@ private fun RenderAudio(audio: Audio, context: Context) {
                 }
             }
 
-            IconButton(
+            GlassIconButton(
+                style = GlassDefaults.style(isDarkGlassTheme()),
                 onClick = {
+                    if (!isPrepared || error != null) return@GlassIconButton
                     mediaPlayer?.let { mp ->
                         if (isPlaying) {
                             mp.pause()
@@ -756,13 +768,14 @@ private fun RenderAudio(audio: Audio, context: Context) {
                         }
                     }
                 },
-                enabled = isPrepared && error == null
+                modifier = Modifier.alpha(if (isPrepared && error == null) 1f else 0.5f),
+                backdrop = backdrop
             ) {
                 Icon(
                     imageVector = if (isPlaying) {
-                        MiuixIcons.Pause
+                        GiftIcons.Pause
                     } else {
-                        MiuixIcons.Play
+                        GiftIcons.Play
                     },
                     contentDescription = if (isPlaying) "Pause" else "Play"
                 )
@@ -772,8 +785,9 @@ private fun RenderAudio(audio: Audio, context: Context) {
 }
 
 @Composable
-private fun RenderVideo(video: Video) {
-    Card(
+private fun RenderVideo(video: Video, backdrop: Backdrop?) {
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 12.dp
     ) {
@@ -802,7 +816,8 @@ private fun RenderVideo(video: Video) {
 private fun RenderUnorderedList(
     list: UnorderedList,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     Column(
         modifier = Modifier.padding(start = 16.dp),
@@ -816,7 +831,7 @@ private fun RenderUnorderedList(
                     style = MiuixTheme.textStyles.main
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    RenderNode(item, onLinkClick, context)
+                    RenderNode(item, onLinkClick, context, backdrop)
                 }
             }
         }
@@ -827,7 +842,8 @@ private fun RenderUnorderedList(
 private fun RenderOrderedList(
     list: OrderedList,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
     Column(
         modifier = Modifier.padding(start = 16.dp),
@@ -841,7 +857,7 @@ private fun RenderOrderedList(
                     style = MiuixTheme.textStyles.main
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    RenderNode(item, onLinkClick, context)
+                    RenderNode(item, onLinkClick, context, backdrop)
                 }
             }
         }
@@ -849,8 +865,9 @@ private fun RenderOrderedList(
 }
 
 @Composable
-private fun RenderCodeBlock(codeBlock: CodeBlock) {
-    Card(
+private fun RenderCodeBlock(codeBlock: CodeBlock, backdrop: Backdrop?) {
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         cornerRadius = 8.dp
     ) {
@@ -878,9 +895,11 @@ private fun RenderCodeBlock(codeBlock: CodeBlock) {
 private fun RenderBlockquote(
     blockquote: Blockquote,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
-    Card(
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         cornerRadius = 8.dp
     ) {
@@ -888,7 +907,7 @@ private fun RenderBlockquote(
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
             blockquote.children.forEach { child ->
-                RenderNode(child, onLinkClick, context)
+                RenderNode(child, onLinkClick, context, backdrop)
             }
         }
     }
@@ -907,9 +926,11 @@ private fun RenderHorizontalRule() {
 private fun RenderTable(
     table: Table,
     onLinkClick: (String) -> Unit,
-    context: Context
+    context: Context,
+    backdrop: Backdrop?
 ) {
-    Card(
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 12.dp
     ) {
@@ -923,7 +944,7 @@ private fun RenderTable(
                         modifier = Modifier.weight(1f).padding(8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        RenderNode(header, onLinkClick, context)
+                        RenderNode(header, onLinkClick, context, backdrop)
                     }
                 }
             }
@@ -941,7 +962,7 @@ private fun RenderTable(
                             modifier = Modifier.weight(1f).padding(8.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            RenderNode(cell, onLinkClick, context)
+                            RenderNode(cell, onLinkClick, context, backdrop)
                         }
                     }
                 }

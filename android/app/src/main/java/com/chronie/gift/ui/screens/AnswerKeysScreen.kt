@@ -3,18 +3,24 @@ package com.chronie.gift.ui.screens
 import android.annotation.SuppressLint
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.res.stringResource
+import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.ui.markdown.MarkdownRenderer
 import io.ktor.client.*
 import io.ktor.client.call.*
@@ -24,22 +30,29 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.*
 import com.chronie.gift.R
+import com.chronie.gift.data.ServerConfig
 import android.widget.Toast
 import com.chronie.gift.ui.permissions.rememberLocalNetworkPermissionRequester
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.Card
+import com.chronie.gift.ui.LocalShellIsWide
+import com.chronie.gift.ui.LocalShowFloatingNavBar
+import com.chronie.gift.ui.theme.GiftIcons
+import com.chronie.gift.ui.theme.GlassActionButton
+import com.chronie.gift.ui.theme.GlassSurfaceCard
+import com.chronie.gift.ui.theme.PageBackdrop
+import com.chronie.gift.ui.theme.rememberPageBackdrop
+import com.chronie.gift.ui.theme.reserveFloatingNavSpace
+import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.basic.Surface
-import top.yukonga.miuix.kmp.window.WindowListPopup
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -140,9 +153,11 @@ fun Sidebar(
     files: List<String>,
     onFileSelected: (String) -> Unit,
     selectedFile: String? = null,
-    paddingValues: PaddingValues = PaddingValues(0.dp)
+    paddingValues: PaddingValues = PaddingValues(0.dp),
+    backdrop: Backdrop? = null
 ) {
-    Surface(
+    GlassSurfaceCard(
+        backdrop = backdrop,
         modifier = Modifier
             .width(250.dp)
             .fillMaxHeight()
@@ -152,9 +167,7 @@ fun Sidebar(
                 end = 12.dp,
                 bottom = 12.dp
             ),
-        shape = RoundedCornerShape(16.dp),
-        color = MiuixTheme.colorScheme.surfaceContainer,
-        shadowElevation = 2.dp
+        cornerRadius = 16.dp,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(8.dp)
@@ -168,12 +181,12 @@ fun Sidebar(
                     file
                 }
 
-                Card(
+                GlassSurfaceCard(
+                    backdrop = backdrop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(4.dp),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    showIndication = true,
+                    insideMargin = PaddingValues(0.dp),
                     onClick = { onFileSelected(file) }
                 ) {
                     Row(
@@ -196,7 +209,7 @@ fun Sidebar(
 
                         if (file == selectedFile) {
                             Icon(
-                                imageVector = MiuixIcons.Ok,
+                                imageVector = GiftIcons.Ok,
                                 contentDescription = "Selected",
                                 tint = MiuixTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -211,22 +224,40 @@ fun Sidebar(
     }
 }
 
+private val HttpStatusLine = Regex("^\\d{3}\\b")
+
+/** Splits a network error into the human-readable summary and the technical detail block. */
+private fun splitErrorMessage(raw: String): Pair<String, String> {
+    val lines = raw.lines()
+        .map { it.trim().removePrefix(":").trim() }
+        .filter { it.isNotEmpty() }
+    if (lines.isEmpty()) return "" to ""
+    val statusIndex = lines.indexOfFirst { HttpStatusLine.containsMatchIn(it) }
+    return if (statusIndex >= 0) {
+        lines.take(statusIndex + 1).joinToString("\n") to lines.drop(statusIndex + 1).joinToString("\n")
+    } else {
+        lines.first() to lines.drop(1).joinToString("\n")
+    }
+}
+
 @Composable
 fun ContentArea(
     content: String?,
     isLoading: Boolean,
     errorMessage: String?,
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    backdrop: Backdrop? = null,
+    onRetry: () -> Unit = {}
 ) {
-    Surface(
+    Box(
         modifier = Modifier
             .fillMaxSize()
+            .reserveFloatingNavSpace(isWideScreen = LocalShellIsWide.current)
             .padding(
                 top = paddingValues.calculateTopPadding(),
                 start = paddingValues.calculateStartPadding(LocalLayoutDirection.current),
                 end = paddingValues.calculateEndPadding(LocalLayoutDirection.current)
-            ),
-        color = Color.Transparent
+            )
     ) {
         when {
             isLoading -> {
@@ -241,19 +272,106 @@ fun ContentArea(
                 }
             }
             errorMessage != null -> {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                val (summary, detail) = remember(errorMessage) { splitErrorMessage(errorMessage) }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = stringResource(id = R.string.error_title),
-                        style = MiuixTheme.textStyles.headline1,
-                        fontWeight = FontWeight.Bold,
-                        color = MiuixTheme.colorScheme.error
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = errorMessage, style = MiuixTheme.textStyles.body2)
+                    GlassSurfaceCard(
+                        backdrop = backdrop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 460.dp),
+                        cornerRadius = 22.dp,
+                        insideMargin = PaddingValues(24.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MiuixTheme.colorScheme.error.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = GiftIcons.Error,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.error,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Text(
+                                text = stringResource(id = R.string.error_title),
+                                style = MiuixTheme.textStyles.headline1,
+                                fontWeight = FontWeight.Bold,
+                                color = MiuixTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = summary,
+                            style = MiuixTheme.textStyles.body2,
+                            color = MiuixTheme.colorScheme.onSurface,
+                            lineHeight = 22.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        if (detail.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 128.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = detail,
+                                    style = MiuixTheme.textStyles.body2,
+                                    color = MiuixTheme.colorScheme.onSurfaceContainerVariant,
+                                    lineHeight = 20.sp
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        GlassActionButton(
+                            onClick = onRetry,
+                            backdrop = backdrop,
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = 16.dp,
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = GiftIcons.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(id = R.string.server_status_retry),
+                                    style = MiuixTheme.textStyles.body1,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
                 }
             }
             content != null -> {
@@ -263,7 +381,8 @@ fun ContentArea(
                 ) {
                     MarkdownRenderer(
                         markdown = content,
-                        modifier = Modifier.fillMaxWidth(0.9f)
+                        modifier = Modifier.fillMaxWidth(0.9f),
+                        backdrop = backdrop
                     )
                 }
             }
@@ -282,23 +401,41 @@ fun ContentArea(
 
 @Composable
 fun AnswerKeysScreen() {
+    val screenBackdrop = rememberPageBackdrop()
+    val isWideShell = LocalShellIsWide.current
+    val hideInnerTopBar = isWideShell && LocalShowFloatingNavBar.current
+
     Scaffold(
         topBar = {
-            SmallTopAppBar(
-                title = stringResource(id = R.string.tab_answers)
-            )
+            if (!hideInnerTopBar) {
+                GlassTopAppBar(
+                    style = GlassDefaults.style(isDarkGlassTheme()),
+                    title = stringResource(id = R.string.tab_answers),
+                    expandable = false,
+                    progressiveBlur = true,
+                    backdrop = screenBackdrop,
+                    defaultWindowInsetsPadding = !isWideShell,
+                )
+            }
+        },
+        contentWindowInsets = if (hideInnerTopBar) {
+            WindowInsets(0)
+        } else {
+            WindowInsets.systemBars.union(WindowInsets.displayCutout)
         }
     ) { paddingValues ->
-        MainContent(paddingValues = paddingValues)
+        Box(modifier = Modifier.fillMaxSize()) {
+            PageBackdrop(screenBackdrop)
+            MainContent(paddingValues = paddingValues, backdrop = screenBackdrop)
+        }
     }
 }
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
-fun MainContent(paddingValues: PaddingValues) {
-    val baseUrl = "http://192.168.10.9:3002"
-
+fun MainContent(paddingValues: PaddingValues, backdrop: Backdrop? = null) {
     val context = LocalContext.current
+    val baseUrl = remember { ServerConfig.getApiBaseUrl(context) }
     val scope = rememberCoroutineScope()
 
     val (markdownFiles, setMarkdownFiles) = remember { mutableStateOf<List<String>>(emptyList()) }
@@ -405,16 +542,19 @@ fun MainContent(paddingValues: PaddingValues) {
                         }
 
                         val showPopup = remember { mutableStateOf(false) }
+                        var anchorBounds by remember { mutableStateOf(Rect.Zero) }
 
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
                         ) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                pressFeedbackType = PressFeedbackType.Sink,
-                                showIndication = true,
+                            GlassSurfaceCard(
+                                backdrop = backdrop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onGloballyPositioned { anchorBounds = it.boundsInWindow() },
+                                insideMargin = PaddingValues(0.dp),
                                 onClick = { showPopup.value = true }
                             ) {
                                 Text(
@@ -427,39 +567,37 @@ fun MainContent(paddingValues: PaddingValues) {
                                 )
                             }
 
-                            WindowListPopup(
+                            GlassDropdownPopup(
+                                visuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(isDarkGlassTheme())),
                                 show = showPopup.value,
-                                alignment = top.yukonga.miuix.kmp.basic.PopupPositionProvider.Align.BottomStart,
-                                onDismissRequest = { showPopup.value = false }
+                                onDismissRequest = { showPopup.value = false },
+                                anchorBounds = anchorBounds,
+                                backdrop = backdrop,
                             ) {
-                                ListPopupColumn {
-                                    markdownFiles.forEachIndexed { index, file ->
-                                        val (itemYear, itemMonth, itemActivity) = parseFilename(file)
-                                        val itemDisplayText =
-                                            if (itemYear.isNotEmpty() && itemMonth.isNotEmpty()) {
-                                                val itemMonthName = getMonthName(itemMonth)
-                                                "${
-                                                    stringResource(
-                                                        id = R.string.date_format,
-                                                        itemYear,
-                                                        itemMonthName
-                                                    )
-                                                } ${if (itemActivity.isNotEmpty()) "$activityString$itemActivity" else ""}"
-                                            } else {
-                                                file
-                                            }
+                                markdownFiles.forEachIndexed { index, file ->
+                                    val (itemYear, itemMonth, itemActivity) = parseFilename(file)
+                                    val itemDisplayText =
+                                        if (itemYear.isNotEmpty() && itemMonth.isNotEmpty()) {
+                                            val itemMonthName = getMonthName(itemMonth)
+                                            "${
+                                                stringResource(
+                                                    id = R.string.date_format,
+                                                    itemYear,
+                                                    itemMonthName
+                                                )
+                                            } ${if (itemActivity.isNotEmpty()) "$activityString$itemActivity" else ""}"
+                                        } else {
+                                            file
+                                        }
 
-                                        top.yukonga.miuix.kmp.basic.DropdownImpl(
-                                            text = itemDisplayText,
-                                            optionSize = markdownFiles.size,
-                                            isSelected = selectedIndex == index,
-                                            onSelectedIndexChange = {
-                                                setSelectedFile(markdownFiles[index])
-                                                showPopup.value = false
-                                            },
-                                            index = index
-                                        )
-                                    }
+                                    GlassPopupItem(
+                                        text = itemDisplayText,
+                                        selected = selectedIndex == index,
+                                        onClick = {
+                                            setSelectedFile(markdownFiles[index])
+                                            showPopup.value = false
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -474,7 +612,9 @@ fun MainContent(paddingValues: PaddingValues) {
                             content = markdownContent,
                             isLoading = isLoading,
                             errorMessage = errorMessage,
-                            paddingValues = PaddingValues(start = 16.dp, end = 16.dp)
+                            paddingValues = PaddingValues(start = 16.dp, end = 16.dp),
+                            backdrop = backdrop,
+                            onRetry = { refreshTrigger++ }
                         )
                     }
                 }
@@ -484,7 +624,8 @@ fun MainContent(paddingValues: PaddingValues) {
                         files = markdownFiles,
                         onFileSelected = { file -> setSelectedFile(file) },
                         selectedFile = selectedFile,
-                        paddingValues = paddingValues
+                        paddingValues = paddingValues,
+                        backdrop = backdrop
                     )
 
                     Box(
@@ -498,7 +639,9 @@ fun MainContent(paddingValues: PaddingValues) {
                                 content = markdownContent,
                                 isLoading = isLoading,
                                 errorMessage = errorMessage,
-                                paddingValues = paddingValues
+                                paddingValues = paddingValues,
+                                backdrop = backdrop,
+                                onRetry = { refreshTrigger++ }
                             )
                         }
                     }

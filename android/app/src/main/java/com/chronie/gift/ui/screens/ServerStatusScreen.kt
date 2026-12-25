@@ -44,6 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.chronie.gift.ui.theme.isDarkGlassTheme
+import com.chronie.gift.ui.theme.GiftIcons
 import com.chronie.gift.R
 import com.chronie.gift.data.MonitorGroup
 import com.chronie.gift.data.MonitorItem
@@ -54,17 +56,18 @@ import com.chronie.gift.data.ServerMonitorApi
 import com.chronie.gift.data.ServerMonitorConfig
 import com.chronie.gift.data.toGroups
 import com.chronie.gift.ui.permissions.rememberLocalNetworkPermissionRequester
+import com.chronie.gift.ui.theme.GlassSurfaceCard
+import com.chronie.gift.ui.theme.PageBackdrop
+import com.chronie.gift.ui.theme.glassSurface
+import com.chronie.gift.ui.theme.rememberPageBackdrop
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Link
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -98,6 +101,7 @@ private fun statusColor(status: Int): Color = when (status) {
 fun ServerStatusScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val screenBackdrop = rememberPageBackdrop()
 
     var snapshot by remember { mutableStateOf<MonitorSnapshot?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -132,7 +136,7 @@ fun ServerStatusScreen(onBack: () -> Unit) {
         if (!pollingEnabled) return@LaunchedEffect
         while (true) {
             try {
-                snapshot = ServerMonitorApi.fetchSnapshot()
+                snapshot = ServerMonitorApi.fetchSnapshot(ServerMonitorConfig.snapshotUrl(context))
                 isLive = true
                 loadError = null
             } catch (_: Exception) {
@@ -149,29 +153,34 @@ fun ServerStatusScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            GlassTopAppBar(
+                style = GlassDefaults.style(isDarkGlassTheme()),
                 title = stringResource(id = R.string.server_status_title),
+                expandable = false,
+                progressiveBlur = true,
+                backdrop = screenBackdrop,
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    GlassIconButton(onClick = onBack, backdrop = screenBackdrop, style = GlassDefaults.style(isDarkGlassTheme())) {
                         Icon(
-                            imageVector = MiuixIcons.Back,
+                            imageVector = GiftIcons.Back,
                             contentDescription = stringResource(id = R.string.back),
                             tint = MiuixTheme.colorScheme.onBackground
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = startMonitoring) {
+                    GlassIconButton(onClick = startMonitoring, backdrop = screenBackdrop, style = GlassDefaults.style(isDarkGlassTheme())) {
                         Icon(
-                            imageVector = MiuixIcons.Refresh,
+                            imageVector = GiftIcons.Refresh,
                             contentDescription = stringResource(id = R.string.server_status_refresh),
                             tint = MiuixTheme.colorScheme.onBackground
                         )
                     }
-                    IconButton(
+                    GlassIconButton(
+                        style = GlassDefaults.style(isDarkGlassTheme()),
                         onClick = {
                             try {
-                                uriHandler.openUri(ServerMonitorConfig.SERVER_STATUS_URL)
+                                uriHandler.openUri(ServerMonitorConfig.statusUrl(context))
                             } catch (_: Exception) {
                                 Toast.makeText(
                                     context,
@@ -179,10 +188,11 @@ fun ServerStatusScreen(onBack: () -> Unit) {
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
-                        }
+                        },
+                        backdrop = screenBackdrop
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Link,
+                            imageVector = GiftIcons.Link,
                             contentDescription = stringResource(id = R.string.server_status_open_external),
                             tint = MiuixTheme.colorScheme.onBackground
                         )
@@ -196,39 +206,43 @@ fun ServerStatusScreen(onBack: () -> Unit) {
             val currentSnapshot = snapshot
             val currentError = loadError
 
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = if (isWideScreen) Alignment.TopCenter else Alignment.TopStart
-            ) {
-                when {
-                    // Never loaded and the last attempt failed: full-screen error with a retry.
-                    currentSnapshot == null && currentError != null -> CenteredMessage(
-                        topPadding = paddingValues.calculateTopPadding(),
-                        message = currentError,
-                        color = MiuixTheme.colorScheme.primary,
-                        action = {
-                            IconButton(onClick = startMonitoring) {
-                                Icon(
-                                    imageVector = MiuixIcons.Refresh,
-                                    contentDescription = stringResource(id = R.string.server_status_retry),
-                                    tint = MiuixTheme.colorScheme.primary
-                                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                PageBackdrop(screenBackdrop)
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = if (isWideScreen) Alignment.TopCenter else Alignment.TopStart
+                ) {
+                    when {
+                        // Never loaded and the last attempt failed: full-screen error with a retry.
+                        currentSnapshot == null && currentError != null -> CenteredMessage(
+                            topPadding = paddingValues.calculateTopPadding(),
+                            message = currentError,
+                            color = MiuixTheme.colorScheme.primary,
+                            action = {
+                                GlassIconButton(onClick = startMonitoring, backdrop = screenBackdrop, style = GlassDefaults.style(isDarkGlassTheme())) {
+                                    Icon(
+                                        imageVector = GiftIcons.Refresh,
+                                        contentDescription = stringResource(id = R.string.server_status_retry),
+                                        tint = MiuixTheme.colorScheme.primary
+                                    )
+                                }
                             }
-                        }
-                    )
+                        )
 
-                    currentSnapshot == null -> CenteredMessage(
-                        topPadding = paddingValues.calculateTopPadding(),
-                        message = stringResource(id = R.string.server_status_loading),
-                        color = MiuixTheme.colorScheme.onSurfaceContainerVariant
-                    )
+                        currentSnapshot == null -> CenteredMessage(
+                            topPadding = paddingValues.calculateTopPadding(),
+                            message = stringResource(id = R.string.server_status_loading),
+                            color = MiuixTheme.colorScheme.onSurfaceContainerVariant
+                        )
 
-                    else -> Dashboard(
-                        snapshot = currentSnapshot,
-                        isLive = isLive,
-                        isWideScreen = isWideScreen,
-                        topPadding = paddingValues.calculateTopPadding()
-                    )
+                        else -> Dashboard(
+                            snapshot = currentSnapshot,
+                            isLive = isLive,
+                            isWideScreen = isWideScreen,
+                            topPadding = paddingValues.calculateTopPadding(),
+                            backdrop = screenBackdrop
+                        )
+                    }
                 }
             }
         }
@@ -244,7 +258,8 @@ private fun Dashboard(
     snapshot: MonitorSnapshot,
     isLive: Boolean,
     isWideScreen: Boolean,
-    topPadding: androidx.compose.ui.unit.Dp
+    topPadding: androidx.compose.ui.unit.Dp,
+    backdrop: Backdrop?,
 ) {
     // Recompute the card model only when the readings actually change.
     val groups = remember(snapshot) { snapshot.toGroups() }
@@ -260,7 +275,7 @@ private fun Dashboard(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "header") {
-            StatusHeaderCard(sys = snapshot.sys, isLive = isLive)
+            StatusHeaderCard(sys = snapshot.sys, isLive = isLive, backdrop = backdrop)
         }
 
         if (groups.isEmpty()) {
@@ -275,7 +290,7 @@ private fun Dashboard(
             }
         } else {
             items(items = groups, key = { it.gid }) { group ->
-                MonitorCard(group)
+                MonitorCard(group, backdrop = backdrop)
             }
         }
     }
@@ -283,10 +298,10 @@ private fun Dashboard(
 
 /** Host address, process runtime and the live indicator. */
 @Composable
-private fun StatusHeaderCard(sys: MonitorSys?, isLive: Boolean) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun StatusHeaderCard(sys: MonitorSys?, isLive: Boolean, backdrop: Backdrop?) {
+    GlassSurfaceCard(backdrop = backdrop, modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
@@ -314,6 +329,7 @@ private fun StatusHeaderCard(sys: MonitorSys?, isLive: Boolean) {
                         label = stringResource(id = R.string.server_status_label_ip),
                         value = if (sys.port > 0) "${sys.ip}:${sys.port}" else sys.ip,
                         valueColor = MiuixTheme.colorScheme.onSurface,
+                        backdrop = backdrop,
                         monospace = true
                     )
                     KeyValueChip(
@@ -321,6 +337,7 @@ private fun StatusHeaderCard(sys: MonitorSys?, isLive: Boolean) {
                         label = stringResource(id = R.string.server_status_label_runtime),
                         value = sys.uptime,
                         valueColor = MiuixTheme.colorScheme.onSurface,
+                        backdrop = backdrop,
                         monospace = true
                     )
                 }
@@ -356,7 +373,7 @@ private fun LiveBadge(isLive: Boolean) {
 /* ------------------------------------------------------------------ */
 
 @Composable
-private fun MonitorCard(group: MonitorGroup) {
+private fun MonitorCard(group: MonitorGroup, backdrop: Backdrop?) {
     // The dashboard card carries no severity of its own, so it gets a neutral accent.
     val accent = if (group.layout == MonitorLayout.DASH) {
         MiuixTheme.colorScheme.onSurfaceContainerVariant
@@ -364,9 +381,9 @@ private fun MonitorCard(group: MonitorGroup) {
         statusColor(group.status)
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    GlassSurfaceCard(backdrop = backdrop, modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
@@ -400,7 +417,7 @@ private fun MonitorCard(group: MonitorGroup) {
             )
 
             when (group.layout) {
-                MonitorLayout.DASH -> DashBoardGrid(group.items)
+                MonitorLayout.DASH -> DashBoardGrid(group.items, backdrop)
                 MonitorLayout.BIG -> BigFigureRow(group.items)
                 MonitorLayout.STANDARD -> StandardGroupBody(group)
             }
@@ -410,7 +427,7 @@ private fun MonitorCard(group: MonitorGroup) {
 
 /** Full-width key/value board — two chips per row on phones. */
 @Composable
-private fun DashBoardGrid(items: List<MonitorItem>) {
+private fun DashBoardGrid(items: List<MonitorItem>, backdrop: Backdrop?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(2).forEach { row ->
             Row(
@@ -424,7 +441,8 @@ private fun DashBoardGrid(items: List<MonitorItem>) {
                         modifier = Modifier.weight(1f),
                         label = monitorItemLabel(item),
                         value = if (unit.isEmpty()) value else "$value $unit",
-                        valueColor = statusColor(item.sts)
+                        valueColor = statusColor(item.sts),
+                        backdrop = backdrop
                     )
                 }
                 // Keeps a trailing odd chip at half width instead of stretching it.
@@ -639,12 +657,12 @@ private fun KeyValueChip(
     label: String,
     value: String,
     valueColor: Color,
+    backdrop: Backdrop?,
     monospace: Boolean = false
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+            .glassSurface(backdrop, cornerRadius = 10.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {

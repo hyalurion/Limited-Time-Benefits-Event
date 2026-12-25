@@ -1,5 +1,7 @@
 package com.chronie.gift.data
 
+import android.content.Context
+
 /**
  * Configuration for the in-app server status monitor.
  *
@@ -21,6 +23,12 @@ object ServerMonitorConfig {
      * layer keys off — `n`/`gn` are the server's zh-CN display strings and are only a fallback.
      */
     const val SNAPSHOT_URL: String = "$SERVER_STATUS_URL/api/snapshot"
+
+    /** Current user-configured LiteMonitor root URL. */
+    fun statusUrl(context: Context): String = ServerConfig.getMonitorBaseUrl(context)
+
+    /** Current user-configured JSON snapshot URL. */
+    fun snapshotUrl(context: Context): String = "${statusUrl(context)}/api/snapshot"
 
     /**
      * Poll cadence. The web page keeps a WebSocket open and receives roughly one push per

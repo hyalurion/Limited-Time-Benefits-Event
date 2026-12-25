@@ -1,0 +1,876 @@
+Releases
+Find a release
+v0.9.5-rc06
+v0.9.5-rc06 Latest
+@YuKongA YuKongA released this 2 weeks ago
+ v0.9.5-rc06
+ 5c732e1 
+Changes since v0.9.5-rc05
+
+✨ Highlights
+Navigation Bars: Unify bottom insets and keep fixed bars compact when the system reserves more bottom space (d035bac1, 5c732e11).
+Backdrop Blur: Prevent backdrop effects from sampling their own content (2ff508c5).
+Pager Accessibility: Restore accessibility actions for paging (7a8fb178).
+💥 Breaking Changes & Migration
+rememberLayerBackdrop no longer accepts onDraw. Replace explicit onDraw arguments or trailing lambdas with backgroundColor for a solid fill or onDrawUnderlay for drawing beneath the captured content. For custom backgrounds, use Canvas or drawBehind on a sibling layerBackdrop. Recompile consumers against the new signature (2ff508c5).
+📋 Full Changelog
+Library
+miuix-ui / miuix-glass: Unify bottom inset handling across fixed and floating navigation bars. Fixed bars reduce item height when the bottom inset is large while preserving the full system safe area (d035bac1, 5c732e11).
+miuix-ui: Restore Pager accessibility paging actions (7a8fb178).
+miuix-ui: Add clipToBounds to MiuixOverscrollEffect so decorations such as shadows can extend beyond the overscroll layer. Clipping remains enabled by default (fd606f8c, #514).
+miuix-glass: Preserve shadows at both edges of scrollable GlassTabRow (e2e92df3).
+miuix-glass: Fade in the GlassSearchOverlay header blur after even a short scroll, and fade it out when content returns to the top (518d714e).
+miuix-glass: Use smooth corners for glass dialog buttons and popup actions (b7c4c8b9).
+miuix-blur: Prevent backdrops from sampling their own content and skip backdrop traversal after a node detaches (2ff508c5, aae541d3).
+Example & Documentation
+Docs: Migrate text field documentation and interactive examples to state-based APIs (32fdf043).
+Dependencies & Build
+Update the Nucleus Gradle plugin and desktop example dependencies to 3.0.4 (f44e2161, #516, @renovate[bot]).
+Update Dokka to 2.3.1 (16612b4c, #520, @renovate[bot]).
+✨ 亮点 (Highlights)
+底部导航栏：统一底部安全区处理。系统底部安全区较大时，固定底栏会缩短导航项（d035bac1、5c732e11）。
+背景模糊：避免背景效果采样到自身内容（2ff508c5）。
+Pager 无障碍：恢复无障碍翻页操作（7a8fb178）。
+💥 破坏性变更与迁移 (Breaking Changes & Migration)
+rememberLayerBackdrop 移除了 onDraw 参数。原来显式传入 onDraw 或使用尾随 lambda 的调用，纯色填充请改用 backgroundColor，只在采集内容下方绘制时请改用 onDrawUnderlay。自定义背景可用同级 layerBackdrop 配合 Canvas 或 drawBehind 绘制。迁移后请重新编译使用旧签名的项目（2ff508c5）。
+📋 完整更新日志 (Full Changelog)
+库
+miuix-ui / miuix-glass：统一固定底栏和悬浮底栏的底部安全区处理。底部安全区较大时，固定底栏会缩短导航项，同时完整保留系统安全区（d035bac1、5c732e11）。
+miuix-ui：恢复 Pager 的无障碍翻页操作（7a8fb178）。
+miuix-ui：MiuixOverscrollEffect 新增 clipToBounds，可关闭过度滚动图层裁切，让阴影等装饰延伸到图层边界外。默认仍启用裁切（fd606f8c、#514）。
+miuix-glass：修复可滚动 GlassTabRow 两侧阴影被裁切的问题（e2e92df3）。
+miuix-glass：GlassSearchOverlay 的内容滚动一小段距离时，标题区模糊即可淡入；滚回顶部时淡出（518d714e）。
+miuix-glass：玻璃对话框按钮和弹出菜单操作项改用平滑圆角（b7c4c8b9）。
+miuix-blur：避免背景采样层采集自身内容，并在节点分离后跳过背景采样遍历（2ff508c5、aae541d3）。
+示例应用与文档
+文档：将文本输入框文档和交互示例迁移到基于状态的 API（32fdf043）。
+依赖与构建
+将 Nucleus Gradle 插件和桌面示例依赖更新至 3.0.4（f44e2161、#516、@renovate[bot]）。
+将 Dokka 更新至 2.3.1（16612b4c、#520、@renovate[bot]）。
+Full Changelog: v0.9.5-rc05...v0.9.5-rc06
+
+Assets
+2
+Source code (zip)
+2 weeks ago
+Source code (tar.gz)
+2 weeks ago
+6 people reacted
+v0.9.5-rc05
+v0.9.5-rc05
+@YuKongA YuKongA released this 3 weeks ago
+ v0.9.5-rc05
+ a5e9370 
+Changes since v0.9.5-rc04
+
+✨ Highlights
+Monet Dynamic Colors: Use the same Miuix color roles for Android system palettes and custom seed colors (19da1585).
+Bottom Sheet Colors: Improve visual separation between sheets, cards, and controls (a109fff2).
+GlassBottomSheet Header Blur: Fix the header blur when content scrolls only a short distance (6bd62748).
+GlassDialog Motion: Use the default dialog's scale and fade transitions for centered GlassDialog on wide screens (32c389cf).
+💥 Breaking Changes & Migration
+MiuixIcons.Symbol.AddWithCircleBottom was removed. Use MiuixIcons.Symbol.AddCircle for the circled-plus icon, and update the corresponding import and references (73e6e5b7).
+GlassBottomSheetDefaults.ProgressiveBlurRampDistance was removed. The header blur now fades in when content starts overlapping the header, rather than ramping up with scroll distance (6bd62748).
+📋 Full Changelog
+Library
+miuix-ui: Adjust the default surfaceContainerHigh color in light and dark themes to distinguish it from surfaceContainer and surfaceContainerHighest (801c18a5).
+miuix-ui / miuix-glass: Improve the light bottom-sheet color hierarchy, including opaque GlassCard backgrounds in GlassBottomSheet when backdrop blur is inactive (a109fff2).
+miuix-ui / miuix-glass: Rework Monet color mapping for light and dark themes. Update defaults for BreadcrumbBar highlighted items, Switch thumbs, disabled Slider key points, dynamic-color bottom sheets, and glass popups, buttons, search hints, and text fields (19da1585).
+miuix-glass: Keep GlassBottomSheet header blur visible while content overlaps the header, fade it out when scrolled back to the top, and reset it on dismissal (6bd62748).
+miuix-glass: Match the default dialog's scale and fade transitions when a wide-screen GlassDialog opens or closes. Bottom-attached motion is unchanged (32c389cf).
+miuix-icons-symbol: Remove the duplicate circled-plus symbol (73e6e5b7).
+Example & Documentation
+Web example: Work around the Skiko Wasm tail-call issue on Safari 27.2 (4818e257).
+Glass example: Remove the decorative fill, stroke, and shadow from glass popup trigger buttons (1b11d733).
+Docs: Clarify Kotlin Archive dependency coordinates: use unsuffixed coordinates in KMP projects and -desktop coordinates in standalone Kotlin/JVM desktop projects (a1add928).
+Docs: Replace the static icon catalog with an interactive explorer. Search by icon name or alias, preview variable weights with a slider, and copy the icon name, Kotlin import, or SVG for the selected weight (a5e9370f, #511, @hrsthrt74).
+Dependencies & Build
+Update the Nucleus Gradle plugin and desktop example dependencies from 3.0.1 to 3.0.2 (d15a2e27, #512, @renovate[bot]).
+Update the Nucleus Gradle plugin and desktop example dependencies from 3.0.2 to 3.0.3 (845158b2, #513, @renovate[bot]).
+🎉 New Contributors
+@hrsthrt74 made their first contribution in #511
+✨ 高光 (Highlights)
+Monet 动态取色：Android 系统调色板与自定义种子色共用同一套 Miuix 色彩角色。
+底部弹层配色：改善弹层、卡片和控件之间的视觉层次。
+GlassBottomSheet 标题区模糊：修复内容仅滚动一小段时的标题区模糊。
+GlassDialog 动效：宽屏居中的 GlassDialog 改用默认对话框的缩放与淡入淡出动效。
+💥 破坏性更改与迁移 (Breaking Changes & Migration)
+移除 MiuixIcons.Symbol.AddWithCircleBottom。圆圈加号图标请改用 MiuixIcons.Symbol.AddCircle，并更新对应的 import 和引用（73e6e5b7）。
+移除 GlassBottomSheetDefaults.ProgressiveBlurRampDistance。标题区模糊改为在内容开始与标题区重叠时淡入，不再随滚动距离逐步增强（6bd62748）。
+📋 完整更新日志 (Full Changelog)
+库
+miuix-ui：调整浅色和深色主题默认的 surfaceContainerHigh 配色，使其与 surfaceContainer 和 surfaceContainerHighest 区分开（801c18a5）。
+miuix-ui / miuix-glass：改善浅色底部弹层的配色层次；背景模糊未启用时，浅色 GlassBottomSheet 中的 GlassCard 使用不透明背景（a109fff2）。
+miuix-ui / miuix-glass：重做浅色和深色主题的 Monet 色彩映射。调整 BreadcrumbBar 高亮项、Switch 滑块、禁用状态下的 Slider 关键点、动态配色下的底部弹层，以及玻璃弹窗、按钮、搜索提示和文本框的默认配色（19da1585）。
+miuix-glass：内容与标题区重叠时保留 GlassBottomSheet 的标题区模糊，滚回顶部时淡出，关闭后重置（6bd62748）。
+miuix-glass：宽屏居中的 GlassDialog 进出场时，使用与默认对话框相同的缩放和淡入淡出动效；底部贴边动效不变（32c389cf）。
+miuix-icons-symbol：移除重复的圆圈加号图标（73e6e5b7）。
+示例应用与文档
+Web 示例：规避 Safari 27.2 上的 Skiko Wasm 尾调用问题（4818e257）。
+玻璃组件示例：移除玻璃弹窗触发按钮的装饰性填充、描边和阴影（1b11d733）。
+文档：明确 Kotlin Archive 发布后的依赖坐标用法：KMP 项目使用无后缀坐标，独立 Kotlin/JVM 桌面项目使用 -desktop 坐标（a1add928）。
+文档：用交互式图标浏览器替换静态图标目录。支持按图标名称或别名搜索、通过滑块预览可变字重，以及复制图标名称、Kotlin 导入语句或所选字重的 SVG（a5e9370f、#511、@hrsthrt74）。
+依赖与构建
+将 Nucleus Gradle 插件及桌面示例依赖从 3.0.1 更新至 3.0.2（d15a2e27、#512、@renovate[bot]）。
+将 Nucleus Gradle 插件及桌面示例依赖从 3.0.2 更新至 3.0.3（845158b2、#513、@renovate[bot]）。
+🎉 新贡献者
+@hrsthrt74 made their first contribution in #511
+Full Changelog: v0.9.5-rc04...v0.9.5-rc05
+
+Contributors
+@renovate
+@hrsthrt74
+renovate and hrsthrt74
+Assets
+2
+5 people reacted
+v0.9.5-rc04
+v0.9.5-rc04
+@YuKongA YuKongA released this 3 weeks ago
+ v0.9.5-rc04
+ 02da384 
+Changes since v0.9.5-rc03
+
+✨ Highlights
+Kotlin 2.5.0 & Compose Multiplatform 1.13.0: Upgrade Kotlin to 2.5.0, Upgrade Compose Multiplatform to 1.13.0. (b830b65d, 9bcfdf54).
+Backdrop Blur & Glass Rendering: Correct backdrop blur sampling bounds and clear stale padding. Align glass shader coordinates with the clipped backdrop texture (0a4929ff,
+b79f4457).
+Theme-Aware Interaction Feedback: Use separate default press, hover, and focus overlay intensities for light and dark backgrounds (66f39e7e).
+⚠️ Breaking Changes & Migration
+From v0.9.5-rc04, each module bundles its iOS, macOS, js, and wasmJs artifacts into a Kotlin Archive (.kar.xz). Android AARs and Desktop JARs remain separate.Use unsuffixed coordinates in KMP projects, such as top.yukonga.miuix.kmp:miuix-ui:<version>. Gradle selects the target variant. When upgrading, remove any -iosarm64, -iossimulatorarm64, -macosarm64, -js, or -wasm-js suffixes.
+
+Two public MiuixIcons.Symbol properties were renamed to remove repeated words (02da3840). Update imports and references; the glyphs and weights are unchanged.
+
+Previous name	New name
+KeyboardMouseKeyboardMouseSharing	KeyboardMouseSharing
+SusceptibleVerySusceptibleToCold	VerySusceptibleToCold
+📋 Full Changelog
+Library
+miuix-blur / miuix-glass: Fix backdrop sampling bounds and stale padding, and align glass rendering with clipped backdrop textures (0a4929ff, b79f4457).
+miuix-ui: Centralize theme-aware press, hover, and focus indications; simplify non-touch pager fling handling without changing nested-scroll dispatch (66f39e7e, 816cdc92).
+miuix-icons-symbol: Rename two duplicate-word symbols and update the generator, example catalog, icon reference, and Android profile entries (02da3840).
+Library internals: Use Kotlin’s TAU constant for full-turn calculations and remove an obsolete Base64 opt-in from generated squircle code (3223fa93).
+Example & Documentation
+Desktop: Migrate the Nucleus example to the 3.x window runtime and update Nucleus to 3.0.1 (4af961e7, #510).
+Desktop JVM: Enable AppCDS for release builds and synchronous live resize on macOS and Windows (c42377fd, d46c2607).
+Web: Use browser-provided window insets, preserve coroutine cancellation during font preloading, and log preload failures (822131d0, 816cdc92).
+Docs: Deploy the documentation site when a stable GitHub Release is published (583e5b4f).
+Dependencies & Build
+Upgrade Kotlin to 2.5.0, Compose Multiplatform and Compose window-size to 1.13.0, and Compose ktlint rules to 0.6.10 (b830b65d, 9bcfdf54,
+#507).
+Enable Kotlin Archive publishing and remove obsolete Wasm target opt-ins (6880c55f, fe83d9be).
+Narrow example and test workflow triggers, restrict snapshot publishing to library changes, and remove an obsolete Gradle cache cleanup setting (c3372aee, 24d7f2a2, 9058d6ae).
+✨ 高光 (Highlights)
+升级 Kotlin 与 Compose Multiplatform：Kotlin 升级至 2.5.0，Compose Multiplatform 升级至 1.13.0。
+修复背景模糊与玻璃渲染：修正模糊采样边界和残留的内边距，使玻璃着色器与裁剪后的背景纹理对齐。
+按主题调整交互反馈：浅色与深色背景分别使用不同的默认按压、悬停和焦点反馈强度。
+⚠️ 破坏性更改与迁移 (Breaking Changes & Migration)
+从 v0.9.5-rc04 起，每个模块的 iOS、macOS、js 和 wasmJs 产物合并为一个 [Kotlin Archive（.kar.xz）](https://kotlinlang.org/docs/whatsnew25.html#new-publication-format-for-kotlin-multiplatfor...
+Read more
+Contributors
+@renovate
+renovate
+Assets
+2
+5 people reacted
+v0.9.5-rc03
+v0.9.5-rc03
+@YuKongA YuKongA released this last month
+ v0.9.5-rc03
+ 9620ddb 
+Changes since v0.9.5-rc02
+
+✨ Highlights
+1. Built-in Variable Symbol Icon Library (miuix-icons-symbol)
+Unified Symbol Icons: Replaced miuix-glass-icons with the built-in variable symbol icon library miuix-icons-symbol (801c5184), migrated built-in component icons to miuix-icons-symbol (d6d53af5), and removed the legacy miuix-icons module (b4a43ceb).
+Refined Arrow Weight: Updated preference and dropdown arrows to use the Light symbol weight (ae505dfe).
+2. Backdrop Blur & Glass Rendering Optimization (miuix-blur & miuix-glass)
+Offscreen & Visible Bounds: Clipped progressive backdrop blur to visible bounds (f9b76e22, #503), culled and evicted offscreen backdrop effect tiles (36224bc4), and raised the offscreen blur cap to 4096 while trimming unused dependencies (fefdae5d).
+Device & Transition Fixes: Recreated graphics resources after onResume on Xiaomi MediaTek devices (ec9c4773, #461), smoothed progressive blur transitions on GlassTopAppBar (575b1d10), and added fade blur and layer outsets to glass dropdown anchor values (5c5e7d04).
+3. Compatibility & Navigation Fixes (miuix-ui & miuix-nav)
+OriginOS Forced Dark: Fixed forced dark rendering in OriginOS system apps (a0d90ac8, #506).
+Live Expansion Colors: Kept expansion source colors live across theme switches (9620ddba).
+⚠️ Breaking Changes
+Removed miuix-icons and miuix-glass-icons
+Replaced miuix-glass-icons with miuix-icons-symbol (801c5184) and removed the legacy miuix-icons module (b4a43ceb).
+🛠️ Migration Guide
+miuix-icons / miuix-glass-icons → miuix-icons-symbol:
+Replace miuix-icons and miuix-glass-icons dependencies with miuix-icons-symbol, and migrate icon references to MiuixIcons.Symbol.*.
+📋 Full Changelog
+Features
+miuix-icons-symbol: Replace miuix-glass-icons with built-in variable miuix-icons-symbol (801c5184)
+miuix-ui / miuix-preference: Migrate built-in component icons to miuix-icons-symbol (d6d53af5) and use Light symbol weight for preference and dropdown arrows (ae505dfe)
+miuix-glass: Add fade blur and layer outsets to glass dropdown anchor value (5c5e7d04)
+Performance
+miuix-blur: Clip progressive backdrop blur to visible bounds (f9b76e22, #503)
+miuix-blur: Cull and evict offscreen backdrop effect tiles (36224bc4)
+miuix-blur: Raise offscreen blur cap to 4096 and trim unused deps (fefdae5d)
+Fixes
+miuix-ui: Fix forced dark rendering in OriginOS system apps (a0d90ac8, #506)
+miuix-blur: Recreate graphics resources after onResume on Xiaomi MediaTek devices (ec9c4773, #461)
+miuix-nav: Keep expansion source colors live across theme switches (9620ddba)
+miuix-glass: Smooth progressive blur transition on GlassTopAppBar (575b1d10)
+miuix-glass: Restore press indication on GlassIconButton (82736322)
+Breaking / Removals
+miuix-icons / miuix-glass-icons: Remove legacy miuix-icons module (b4a43ceb) and miuix-glass-icons (801c5184) in favor of miuix-icons-symbol
+Example & Documentation
+example: Update navigation bar and rail icons (4dee8c17)
+example: Animate item changes in settings pages (dffa9913)
+example: Remove iOS-like floating navigation bar (4d051792)
+example: Align GlassPage bottom bar insets with default (2a19fa6d)
+example: Use IconButton in GlassHalfBottomSheetDemo header (fd4944ec)
+example: Add top padding to weight control card in IconPage (74e6acbe)
+docs: Highlight required miuix-ui dependency and fix code fences (bb20f590)
+docs: Update README screenshots with light and dark themes (302bd32e)
+Baseline Profiles
+library / example: Update baseline profiles and simplify IconPage (e58b388f)
+Dependencies & Build
+build: Update gradle to v9.9.3 (2e6265d0, #502)
+build: Update com.materialkolor:material-color-utilities to v6.1.0 (a7789d81, #501)
+build: Replace deprecated by getting with named in miuix-icons-symbol (0485ae81)
+build: Merge macOS and iOS CI builds and optimize Apple CI job for persistent self-hosted runner (cd442654, 2d5d40cb)
+✨ 高光 (Highlights)
+1. 内置可变符号图标库 (miuix-icons-symbol)
+统一符号图标：使用内置可变符号图标库 miuix-icons-symbol 替换 miuix-glass-icons（801c5184），将内置组件图标迁移至 miuix-icons-symbol（d6d53af5），并移除旧版 miuix-icons 模块（b4a43ceb）。
+箭头字重优化：将偏好设置与下拉菜单箭头切换为 Light 符号字重（ae505dfe）。
+2. 背景模糊与玻璃渲染性能优化 (miuix-blur & miuix-glass)
+可见区域裁剪与离屏回收：将渐进背景模糊裁剪至可见边界（f9b76e22、#503），剔除并回收离屏背景效果分块（36224bc4），并将离屏模糊上限提升至 4096 同时精简无用依赖（fefdae5d）。
+设备兼容与过渡优化：修复小米联发科设备 onResume 后图形资源重建问题（ec9c4773、#461），平滑 GlassTopAppBar 渐进模糊过渡（575b1d10），并为玻璃下拉锚点值新增渐隐模糊与图层外扩（5c5e7d04）。
+3. 兼容性与导航修复 (miuix-ui & miuix-nav)
+OriginOS 强制深色模式：修复 OriginOS 系统应用中的强制深色渲染问题（a0d90ac8、#506）。
+展开源颜色实时更新：在主题切换时保持展开导航源颜色实时更新（9620ddba）。
+⚠️ 破坏性更改 (Breaking Changes)
+移除 miuix-icons 与 miuix-glass-icons
+使用 miuix-icons-symbol 替换 miuix-glass-icons（801c5184），并移除旧版 miuix-icons 模块（b4a43ceb）。
+🛠️ 迁移指南 (Migration Guide)
+miuix-icons / miuix-glass-icons → miuix-icons-symbol：
+将 miuix-icons 与 miuix-glass-icons 依赖替换为 miuix-icons-symbol，并将图标引用迁移至 MiuixIcons.Symbol.*。
+📋 完整更新日志 (Full Changelog)
+新增功能 (Features)
+miuix-icons-symbol：使用内置可变符号图标库 miuix-icons-symbol 替换 miuix-glass-icons（801c5184）
+miuix-ui / miuix-preference：将内置组件图标迁移至 miuix-icons-symbol（d6d53af5），并为偏好设置与下拉菜单箭头使用 Light 符号字重（ae505dfe）
+miuix-glass：为玻璃下拉锚点值新增渐隐模糊与图层外扩（5c5e7d04）
+性能优化 (Performance)
+miuix-blur：将渐进背景模糊裁剪至可见边界（f9b76e22、#503）
+miuix-blur：剔除并回收离屏背景效果分块（36224bc4）
+miuix-blur：将离屏模糊上限提升至 4096 并精简无用依赖（fefdae5d）
+修复 (Fixes)
+miuix-ui：修复 OriginOS 系统应用中的强制深色渲染问题（a0d90ac8、#506）
+miuix-blur：在小米联发科设备上 onResume 后重建图形资源（ec9c4773、#461）
+miuix-nav：在主题切换时保持展开源颜色实时更新（9620ddba）
+miuix-glass：平滑 GlassTopAppBar 渐进模糊过渡（575b1d10）
+miuix-glass：恢复 GlassIconButton 按压指示效果（82736322）
+破坏性更改 / 移除 (Breaking / Removals)
+miuix-icons / miuix-glass-icons：移除旧版 miuix-icons 模块（b4a43ceb）与 miuix-glass-icons（801c5184），统一使用 miuix-icons-symbol
+示例应用与文档 (Example & Documentation)
+示例应用：更新导航栏与导航轨图标（4dee8c17）
+示例应用：为设置页面条目变更添加动画（dffa9913）
+示例应用：移除类 iOS 悬浮导航栏（4d051792）
+示例应用：将 GlassPage 底部栏内边距与默认值对齐（2a19fa6d）
+示例应用：在 GlassHalfBottomSheetDemo 头部使用 IconButton（fd4944ec）
+示例应用：在 IconPage 字重控制卡片添加顶部内边距（74e6acbe）
+文档：强调必需的 miuix-ui 依赖并修复代码块围栏（bb20f590）
+文档：使用浅色与深色主题更新 README 截图（302bd32e）
+基线配置文件 (Baseline Profiles)
+库 / 示例应用：更新基线配置文件并简化 IconPage（e58b388f）
+依赖与构建 (Dependencies & Build)
+构建：将 gradle 升级至 v9.9.3（2e6265d0、#502）
+构建：将 com.materialkolor:material-color-utilities 升级至 v6.1.0（a7789d81、#501）
+构建：在 miuix-icons-symbol 中将已弃用的 by getting 替换为 named（0485ae81）
+构建：合并 macOS 与 iOS CI 构建并针对持久化自托管 runner 优化 Apple CI 任务（cd442654、2d5d40cb）
+What's Changed
+fix(deps): update dependency com.materialkolor:material-color-utilities to v6.1.0 by @renovate[bot] in #501
+chore(deps): update gradle to v9.9.3 by @renovate[bot] in #502
+fix: recreate graphicsLayer and runtimeShader after resume by @AlexLiuDev233 in #461
+library: Clip progressive backdrop blur to visible bounds by @wxxsfxyzm in #503
+library: Fix forced dark rendering in OriginOS system apps by @Chumor in #506
+New Contributors
+@Chumor made their first contribution in #506
+Full Changelog: v0.9.5-rc02...v0.9.5-rc03
+
+Contributors
+@renovate
+@wxxsfxyzm
+@AlexLiuDev233
+@Chumor
+renovate, wxxsfxyzm, and 2 other contributors
+Assets
+2
+9 people reacted
+v0.9.5-rc02
+v0.9.5-rc02
+@YuKongA YuKongA released this last month
+ v0.9.5-rc02
+ e636bd6
+Changes since v0.9.5-rc01
+
+✨ Highlights
+1. Glass & Backdrop Rendering Performance (miuix-glass, miuix-blur & miuix-material)
+Faster Glass Rendering: Skipped redundant offscreen mask passes for rounded-rectangle glass shapes, cached GlassShadow offscreen (13324a08), and optimized GlassShader sampling and spiral offsets (218b24ef, ff58eff4).
+Single-Pass LayerBackdrop: Recorded default LayerBackdrop with backgroundColor in a single pass (357914e5) and reused the recorded content layer for onDrawUnderlay in GlassTopAppBar and GlassBottomSheet (9423408e).
+2. New GlassScrollableTabRow & Dropdown Scroll Indicator (miuix-glass & miuix-preference)
+GlassScrollableTabRow: Added GlassScrollableTabRow and GlassTabRowDefaults.MinTabWidth (04e9b818).
+Dropdown Scroll Indicator: Added a non-interactive scroll indicator to dropdown popups (588d029f).
+3. Popup Safe-Area Constraints & Progressive Blur Polish (miuix-ui, miuix-glass & miuix-blur)
+Popup Safe-Area & Anchor Reveal: Constrained popups and tooltips to window safe areas and aligned anchor reveal behavior (f763b5aa, #500).
+Progressive Blur Polish: Refined progressive blur transitions to eliminate scroll jitter, anchored GlassTopAppBar progressive blur to bottomContent, lowered ProgressiveBlurRadius to 32.dp (8d3d0bb4), and reduced default BandOverhang to 10.dp (f633ad2c).
+📋 Full Changelog
+Features
+miuix-glass: Add GlassScrollableTabRow and GlassTabRowDefaults.MinTabWidth (04e9b818)
+miuix-preference / miuix-glass: Add non-interactive scroll indicator to dropdown popups (588d029f)
+Performance
+miuix-glass / miuix-blur / miuix-material: Skip redundant glass mask passes and cache GlassShadow offscreen (13324a08)
+miuix-glass: Optimize wide tint sampling and precompute Vogel spiral offsets in GlassShader (218b24ef, ff58eff4)
+miuix-blur: Record default LayerBackdrop with backgroundColor in a single pass (357914e5)
+miuix-blur / miuix-glass: Reuse recorded content layer for LayerBackdrop onDrawUnderlay in GlassTopAppBar and GlassBottomSheet (9423408e)
+Fixes
+miuix-ui / miuix-glass / miuix-preference: Constrain popups and tooltips to window safe area, align anchor reveal, and guard short viewports (f763b5aa, #500)
+miuix-glass: Scale GlassTransformPopup close rebound with predictive back progress (e556b713)
+miuix-blur / miuix-glass: Refine progressive blur ramp and GlassTopAppBar bottomContent anchoring, and lower ProgressiveBlurRadius to 32.dp (8d3d0bb4)
+miuix-glass: Reduce GlassTopAppBar default BandOverhang to 10.dp (f633ad2c)
+miuix-glass: Eliminate seam in GlassTopAppBar non-progressive band (e5338080)
+miuix-glass: Default GlassBottomSheet progressiveBlur to false (6aa83241)
+Example & Documentation
+example: Add new icon for iOS (#499)
+example: Add long-press icon name copy with Snackbar confirmation in IconPage and fix SnackbarHost insets (bc1024d7)
+example / docs: Add GlassScrollableTabRow examples in GlassPage and docs demo, and update docs (04e9b818)
+example / docs: Add TopAppBar TabRow count (1–4) selector in GlassPage and update docs (8d3d0bb4)
+Baseline Profiles
+library / example: Update baseline and startup profiles (e636bd6c)
+Dependencies & Build
+build: Update com.android.tools.build:gradle to 9.5.3 (#498)
+✨ 高光 (Highlights)
+1. 玻璃与背景模糊渲染性能优化 (miuix-glass、miuix-blur & miuix-material)
+更快的玻璃渲染：为圆角矩形玻璃形状跳过冗余离屏遮罩 pass、离屏缓存 GlassShadow（13324a08），并优化 GlassShader 采样与螺旋偏移计算（218b24ef、ff58eff4）。
+单遍 LayerBackdrop 录制：支持通过 backgroundColor 在单次 pass 中录制默认 LayerBackdrop（357914e5），并在 GlassTopAppBar 与 GlassBottomSheet 的 onDrawUnderlay 中复用已录制的内容图层（9423408e）。
+2. 新增 GlassScrollableTabRow 与下拉弹窗滚动指示器 (miuix-glass & miuix-preference)
+GlassScrollableTabRow：新增可滚动玻璃标签栏 GlassScrollableTabRow 与 GlassTabRowDefaults.MinTabWidth（04e9b818）。
+下拉弹窗滚动指示器：为下拉弹窗新增非交互式滚动指示器（588d029f）。
+3. 弹窗安全区域约束与渐进模糊细节打磨 (miuix-ui、miuix-glass & miuix-blur)
+弹窗安全区与锚点展开对齐：将弹窗与 Tooltip 约束在窗口安全区域内，并对齐锚点展开行为（f763b5aa、#500）。
+渐进模糊优化：优化渐进模糊过渡以消除滚动抖动，将 GlassTopAppBar 渐进模糊锚定至 bottomContent，将 ProgressiveBlurRadius 降至 32.dp（8d3d0bb4），并将默认 BandOverhang 缩减至 10.dp（f633ad2c）。
+📋 完整更新日志 (Full Changelog)
+新增功能 (Features)
+miuix-glass：新增 GlassScrollableTabRow 与 GlassTabRowDefaults.MinTabWidth（04e9b818）
+miuix-preference / miuix-glass：为下拉弹窗新增非交互式滚动指示器（588d029f）
+性能优化 (Performance)
+miuix-glass / miuix-blur / miuix-material：跳过冗余玻璃遮罩 pass 并离屏缓存 GlassShadow（13324a08）
+miuix-glass：优化 GlassShader 宽范围着色采样并预计算 Vogel 螺旋偏移（218b24ef、ff58eff4）
+miuix-blur：通过 backgroundColor 在单次 pass 中录制默认 LayerBackdrop（357914e5）
+miuix-blur / miuix-glass：在 GlassTopAppBar 与 GlassBottomSheet 的 LayerBackdrop onDrawUnderlay 中复用已录制的内容图层（9423408e）
+修复 (Fixes)
+miuix-ui / miuix-glass / miuix-preference：将弹窗与 Tooltip 约束在窗口安全区域内、对齐锚点展开并保护矮视口布局（f763b5aa、#500）
+miuix-glass：按预测性返回进度缩放 GlassTransformPopup 关闭回弹幅度（e556b713）
+miuix-blur / miuix-glass：优化渐进模糊过渡与 GlassTopAppBar bottomContent 锚定，并将 ProgressiveBlurRadius 降至 32.dp（8d3d0bb4）
+miuix-glass：将 GlassTopAppBar 默认 BandOverhang 缩减至 10.dp（f633ad2c）
+miuix-glass：消除 GlassTopAppBar 非渐进 band 接缝（e5338080）
+miuix-glass：将 GlassBottomSheet 的 progressiveBlur 默认值设为 false（6aa83241）
+示例应用与文档 (Example & Documentation)
+示例应用：为 iOS 替换应用图标 (#499)
+示例应用：在 IconPage 中支持长按复制图标名称并提示 Snackbar，修复 SnackbarHost 内边距（bc1024d7）
+示例应用 / 文档：在 GlassPage 与文档演示中新增 GlassScrollableTabRow 示例并同步更新文档（04e9b818）
+示例应用 / 文档：在 GlassPage 中新增 TopAppBar TabRow 数量（1–4）选择器并同步更新文档（8d3d0bb4）
+基线配置文件 (Baseline Profiles)
+库 / 示例应用：更新基线与启动配置文件（e636bd6c）
+依赖与构建 (Dependencies & Build)
+构建：将 com.android.tools.build:gradle 升级至 9.5.3 (#498)
+Full Changelog: v0.9.5-rc01...v0.9.5-rc02
+
+Assets
+2
+6 people reacted
+v0.9.5-rc01
+v0.9.5-rc01
+@YuKongA YuKongA released this last month
+ v0.9.5-rc01
+ 542463a
+Changes since v0.9.5-beta04
+
+✨ Highlights
+1. Progressive Blur Header & Actions for GlassBottomSheet (miuix-glass & miuix-ui)
+GlassBottomSheet Progressive Blur Header: Added overlaid header, headerBottomContent, and scrollOffset support to BottomSheetOverlayLayout and GlassBottomSheet, extracting GlassHeaderContext to share floating header button/tab behavior with GlassTopAppBar (c262ff7c).
+Progressive Blur Polish: Smoothed the progressive blur top scrim in GlassTopAppBar and GlassBottomSheet (c217b445), clamped heightOffset against NaN and out-of-bounds values (d2e52284), and reduced GlassTopAppBar default BandOverhang to 32.dp (ae3be934).
+📋 Full Changelog
+Features
+miuix-glass / miuix-ui: Add progressive blur header, headerBottomContent, scrollOffset, and GlassHeaderContext to GlassBottomSheet and BottomSheetOverlayLayout (c262ff7c)
+Fixes
+miuix-glass: Improve dynamic color contrast for GlassTextField, GlassCard, and GlassDialogButton (#497)
+miuix-glass: Smooth progressive blur top scrim in GlassTopAppBar and GlassBottomSheet (c217b445)
+miuix-glass: Clamp heightOffset in GlassTopAppBarLayout progressive blur (d2e52284)
+miuix-glass: Reduce GlassTopAppBar default BandOverhang to 32.dp (ae3be934)
+miuix-glass: Preserve closing rebound on anchor button (03d15786)
+miuix-ui: Extend bottom sheet surface directly on upward overscroll (0f2f05a9)
+miuix-ui: Reset predictive back state on dialog and sheet open/close (b5d2d698)
+Example & Documentation
+example: Improve icon search ranking, scroll reset, and top bar collapse (48bd11c7)
+example: Fix GlassPage scroll-end haptic and bottom bar padding (9c256923)
+example: Set GlassBottomSheet card spacing to 12.dp (6bf1a4b0)
+example / docs: Add GlassBottomSheet pager, header actions, and headerBottomContent demo and sync docs (c262ff7c)
+example: Add GlassTextField to GlassHalfBottomSheetDemo (#497)
+Baseline Profiles
+library / example: Update baseline and startup profiles on API 37 and cover all pager tabs (542463a0)
+✨ 高光 (Highlights)
+1. GlassBottomSheet 渐进模糊头部与操作栏 (miuix-glass & miuix-ui)
+GlassBottomSheet 渐进模糊头部：为 BottomSheetOverlayLayout 与 GlassBottomSheet 新增悬浮头部、headerBottomContent 与 scrollOffset 支持，并提取 GlassHeaderContext 与 GlassTopAppBar 共享浮动头部按钮/标签页行为（c262ff7c）。
+📋 完整更新日志 (Full Changelog)
+新增功能 (Features)
+miuix-glass / miuix-ui：为 GlassBottomSheet 与 BottomSheetOverlayLayout 新增渐进模糊头部、headerBottomContent、scrollOffset 与 GlassHeaderContext（c262ff7c）
+修复 (Fixes)
+miuix-glass：优化 GlassTextField、GlassCard 与 GlassDialogButton 的动态取色对比度 (#497)
+miuix-glass：平滑 GlassTopAppBar 与 GlassBottomSheet 的渐进模糊顶部遮罩（c217b445）
+miuix-glass：钳位 GlassTopAppBarLayout 渐进模糊中的 heightOffset（d2e52284）
+miuix-glass：将 GlassTopAppBar 默认 BandOverhang 缩减至 32.dp（ae3be934）
+miuix-glass：保留锚点按钮上的关闭回弹效果（03d15786）
+miuix-ui：在向上越界滚动时直接延伸底部抽屉表面（0f2f05a9）
+miuix-ui：在弹窗与底部抽屉打开/关闭时重置预测性返回状态（b5d2d698）
+示例应用与文档 (Example & Documentation)
+示例应用：优化图标搜索排序、滚动位置重置与顶部栏折叠行为（48bd11c7）
+示例应用：修复 GlassPage 滚动到底部触感反馈与底部栏内边距（9c256923）
+示例应用：将 GlassBottomSheet 卡片间距设为 12.dp（6bf1a4b0）
+示例应用 / 文档：新增 GlassBottomSheet 分页、头部操作与 headerBottomContent 演示并同步文档（c262ff7c）
+示例应用：在 GlassHalfBottomSheetDemo 中新增 GlassTextField (#497)
+基线配置文件 (Baseline Profiles)
+库 / 示例应用：在 API 37 上更新基线与启动配置文件并覆盖所有分页标签（542463a0）
+Full Changelog: v0.9.5-beta04...v0.9.5-rc01
+
+Assets
+2
+4 people reacted
+v0.9.5-beta04
+v0.9.5-beta04 Pre-release
+@YuKongA YuKongA released this Nov 24
+ v0.9.5-beta04
+ 3c56086
+Changes since v0.9.5-beta03
+
+✨ Highlights
+1. New GlassCard & Popup Alignment (miuix-glass)
+GlassCard: Added GlassCard for displaying content on glass surfaces (#495).
+Popup Horizontal Alignment: Added horizontalAlignment: Alignment.Horizontal = Alignment.End to GlassPopup, GlassTransformPopup, and GlassIconDropdownMenu (583e8723).
+2. Route-Bound Expansion Navigation (miuix-nav)
+Added route-bound expansion navigation support (NavTransitionSource, NavTransitionAnchor, NavExpansionPreset) (#486).
+3. HyperOS-Aligned Dialog & Sheet Motion & Interaction Polish (miuix-ui)
+Aligned dialog and bottom sheet enter/exit motion with HyperOS, adding DialogMotion (#494) and SheetMotion (#496).
+Reworked Switch thumb drag with spring position tracking and gesture arbitration (354d215e, 65518452).
+4. Rendering, Blur & Recomposition Performance Optimization
+miuix-blur: Specialized the 1D blur shader, deferred unpremultiplication to the final pass, tightened kernel reach, skipped zero-blur layers, reused GraphicsLayer record blocks, and eliminated progressive blur self-invalidation loops.
+miuix-squircle: Added a 0.dp corner radius fast-path, replaced banded saveLayer replay with a cached clipPath for oversize squircles, and cached SquircleBorder paths.
+miuix-ui, miuix-nav & miuix-glass: Deferred animation and ColorProducer tint reads to layout/draw phases, eliminated cross-phase writes, and removed hot-path allocations.
+⚠️ Breaking Changes
+Glass Icon Renames (miuix-glass-icons)
+Renamed MiuixIcons.Glass.XiaominListen to MiuixIcons.Glass.XiaomiListen (253aee45).
+Renamed MiuixIcons.Glass.CeditSelection to MiuixIcons.Glass.CheckSelection (43489721).
+🛠️ Migration Guide
+miuix-glass-icons:
+Replace MiuixIcons.Glass.XiaominListen with MiuixIcons.Glass.XiaomiListen.
+Replace MiuixIcons.Glass.CeditSelection with MiuixIcons.Glass.CheckSelection.
+📋 Full Changelog
+Features
+miuix-glass: Add GlassCard for content on glass surfaces (#495)
+miuix-glass: Add horizontalAlignment parameter to GlassPopup, GlassTransformPopup, and GlassIconDropdownMenu (583e8723)
+miuix-nav: Add route-bound expansion navigation (#486)
+miuix-ui: Add DialogMotion (Default / Glass) and motion parameter to OverlayDialog, WindowDialog, and GlassDialog (#494)
+miuix-ui: Add SheetMotion and align bottom sheet motion with HyperOS (#496)
+miuix-ui: Add Tap-to-Seek, thumb-only press scaling, normalized spring animation, and directional gesture arbitration to Slider, VerticalSlider, and RangeSlider (2f7dbff9)
+miuix-ui: Add SearchClearButton and unify search clear button styling across SearchBar and GlassSearchOverlay (07d48590)
+Performance
+miuix-blur: Pre-clamp progressive blur padding (c83aacd8)
+miuix-blur: Unbox cachedDensity in blur nodes (c83aacd8)
+miuix-blur: Tighten blur kernel reach (da590171)
+miuix-blur: Skip zero-blur layers (da590171)
+miuix-blur: Drop blur cache bucket keys (da590171)
+miuix-blur: Specialize 1D blur shader (ee0281df)
+miuix-blur: Unpremultiply only on the final blur pass (ee0281df)
+miuix-blur: Trim noiseLayer padding (acdb4107)
+miuix-blur: Reuse GraphicsLayer record blocks (696f3157)
+miuix-blur: Avoid progressive blur self-invalidation loop (082c126e)
+miuix-squircle: Add 0.dp corner radius fast-path (446b43cd)
+miuix-squircle: Optimize squircle shader reuse (a2a863d9)
+miuix-squircle: Replace banded saveLayer replay with cached clipPath on oversize squircles (9a3182c8)
+miuix-squircle: Cache SquircleBorder path (99cac235)
+miuix-material: Mark GlassShape @Immutable (99cac235)
+miuix-material: Cache material shader brushes (cbcd7ff1)
+miuix-material: Cache color blends and foreground strokes (cbcd7ff1)
+miuix-glass: Cache GlassTopAppBar fade shader (fced43a7)
+miuix-glass: Keep GlassTopAppBar progressive band height fixed (fced43a7)
+miuix-glass: Skip closed-state glass popup anchor tracking and offscreen layers (b1313d8c)
+miuix-glass: Isolate item press state in glass controls (807e865b)
+miuix-glass: Reduce allocations in glass controls (807e865b)
+miuix-glass: Use MiuixIndication in glass buttons, tabs, and popup items (63ac183c)
+miuix-glass: Omit bottom edge stroke on GlassBottomSheet (accff623)
+miuix-ui: Optimize IconButton clipping (a2a863d9)
+miuix-ui: Validate dynamic corners in ShapeProvider (99cac235)
+miuix-ui: Optimize dialog IME insets and backdrop compositing (d718cc14)
+miuix-ui: Defer PullToRefresh header offset read to draw/layout phase (cfff121d)
+miuix-ui: Stabilize scroll states (cfff121d)
+miuix-ui: Defer Icon ColorProducer tint evaluation to draw phase (5d6c2ef6)
+miuix-ui: Defer BottomSheet, Switch, and NavigationRail label animation reads (9fa53a51)
+miuix-ui: Isolate ColorPicker sliders (5d8454d5)
+miuix-ui: Optimize ColorPalette drag handling (5d8454d5)
+miuix-ui: Eliminate cross-phase writes in popups, tooltips, and NumberPicker (e672bc74)
+miuix-ui: Guard closed Window/Overlay subscriptions (9a013494)
+miuix-ui: Deduplicate LocalDismissState (9a013494)
+miuix-ui: Eliminate hot-path allocations in Slider, SearchBar, and badges (48352e53)
+miuix-ui: Key NumberPicker itemHeightPx remember on itemHeight and density (da9e26d1)
+miuix-ui: Use fastRoundToInt and fastCoerceIn in hot paths (cadfb0cf)
+miuix-ui: Omit bottom sheet headers when no title or actions are set (6904e7bd)
+miuix-nav: Eliminate cross-phase writes during navigation transitions (e672bc74)
+miuix-nav: Eliminate hot-path allocations (48352e53)
+miuix-preference: Cache preference entries (e669c487)
+miuix-preference: Skip empty endActions rows (e669c487)
+Fixes
+miuix-ui: Align dialog enter and exit motion with HyperOS (#494)
+miuix-ui: Preserve dialog enter spring overshoot in DialogContentLayout (747aadab)
+miuix-ui: Keep backdrop position and sampling synced during dialog slide (1edb14e8)
+miuix-ui: Release overlay touch blocking before exit tail and refine dialog/sheet motion (3c560868)
+miuix-ui: Restore offscreen compositing for drawBackdrop onDrawFront (352b1dfa)
+miuix-ui: Rework Switch thumb drag with spring position tracking (354d215e)
+miuix-ui: Restore Switch drag gesture arbitration (65518452)
+miuix-ui: Align MiuixIndication press, hold, hover, and focus feedback (581c1789)
+miuix-ui: Avoid stale remember cache for mutated TextStyles (14bfae41)
+miuix-ui: Back TopAppBarState.heightOffsetLimit with mutableFloatStateOf (4c4c85a1)
+miuix-ui: Constrain window overlays and tooltips to custom window frame (8f621215)
+miuix-ui: Keep top corners rounded when first cascading item expands (9ca75342)
+miuix-blur: Complete BlurColors class members (b832845d)
+miuix-blur: Preserve noise RenderEffect and cover scrim padding (de9da1d8)
+miuix-preference: Complete DropdownItem class members (b832845d)
+miuix-glass: Ensure progressive blur band covers GlassTopAppBar height (234db0fe)
+miuix-glass: Align progressive blur overhang with gradientOverhang (d21e82f9)
+miuix-glass: Prevent progressive blur top-band seam on tall squircle cards (0f8b4790)
+miuix-glass-icons: Rename XiaominListen to XiaomiListen (253aee45)
+miuix-glass-icons: Rename CeditSelection to CheckSelection (43489721)
+Example & Documentation
+example: Use GlassCard in AboutPage (28d45984)
+example: Add GlassCard usage in GlassPage (9128921c)
+example: Add horizontal alignment popup demo in GlassPage (86ffe2c250)
+example: Scope GlassPage backdrop layers and state reads (1fba3dcd)
+example: Add nested dialog test button in GlassPage (c9689ecc)
+example: Fix double-counted top padding in AboutPage logoSpacer (c27b56f0)
+example: Defer AboutPage titleAlpha and single-pass logo layout (badda3d0, 84ce2a0a)
+example: Virtualize palettes and isolate menus in ColorPage and TextStylePage (c38691b1)
+example: Derive ColorPage and TextStylePage rows from Snapshot state (6277a574)
+example: Fix Current Theme Colors not updating in ColorPage (b37b62dd)
+example: Merge RadioButtonPreference cards into a single Card (1bf81829)
+example: Avoid duplicate overscroll on LazyColumns (f0d38d24)
+example: Use default card corner radius in PullToRefreshPage (8fbd4a14)
+example: Fix IconPage search result scroll target index (06e45370)
+example: Add spacing between icon sections in IconPage (e2336c65)
+example: Disable nav corner radius only in multi-window mode (08376108)
+example: Add dark launcher icon background for night mode (b00169ba)
+example: Fix desktop JVM release crash by disabling ProGuard optimization and bumping ProGuard to 7.10.0 (f79bd060)
+example: Clear hold state in onDismissRequest and align dropdown onDismissFinished (9131b240)
+docs: Add GlassCard and DialogMotion documentation (#495, #494)
+docs: Add route-bound expansion navigation documentation and demo (#486)
+docs: Document horizontalAlignment for GlassPopup and GlassTransformPopup (630fc3569e)
+docs: Remove redundant overScrollVertical...
+Read more
+Contributors
+@wxxsfxyzm
+@limczhh
+wxxsfxyzm and limczhh
+Assets
+2
+5 people reacted
+v0.9.5-beta03
+v0.9.5-beta03 Pre-release
+@YuKongA YuKongA released this Nov 21
+ v0.9.5-beta03
+ 3526cfe
+Changes since v0.9.5-beta02
+
+✨ Highlights
+1. Glass Top App Bar & Tab Row Fixes (miuix-glass)
+GlassTopAppBar: Driven explicit GlassTopAppBar on negative overscroll (b31c60f2), restored the top app bar band fade, and tracked collapse progress (715ac29a).
+GlassTabRow: Fixed tab row resting opacity inside lists and eliminated fade-out flicker (0320daa0).
+2. Blur, Glass & Sidebar Performance Optimization
+Reduced recomposition and allocations in miuix-blur and miuix-glass (3f56c659), and simplified the top bar band (daa2d15f).
+Improved sidebar performance (#489).
+📋 Full Changelog
+Performance
+Improve sidebar performance (#489)
+Reduce recomposition and allocations in miuix-blur and miuix-glass (3f56c659)
+Reduce recomposition and simplify top bar band (daa2d15f)
+Fixes
+Glass: Drive explicit GlassTopAppBar on negative overscroll (b31c60f2)
+Glass: Fix GlassTabRow resting opacity in list and fade-out flicker (0320daa0)
+Glass: Restore top app bar band fade and track collapse progress (715ac29a)
+Example
+Reset GlassPage scroll to top on TabRow placement change (c16dfa12)
+Extract ThemeSettingsPage and use JankStats for FPSMonitor (6d08f0b4)
+Split LazyColumn cards into per-row items and gate compact backdrop (3526cfe2)
+Dependencies & Build
+Update com.android.tools.build:gradle to 9.5.2 (#491)
+Update com.diffplug.spotless:spotless-plugin-gradle to 8.12.0 (#492)
+Update org.jetbrains.compose.hot-reload to 1.3.0 (#490)
+✨ 高光 (Highlights)
+1. 玻璃顶栏与标签栏修复 (miuix-glass)
+GlassTopAppBar：支持负向越界滚动（negative overscroll）驱动显式 GlassTopAppBar（b31c60f2），恢复顶栏 band 渐隐效果并追踪折叠进度（715ac29a）。
+GlassTabRow：修复列表内标签栏静止时的不透明度异常与淡出闪烁问题（0320daa0）。
+2. 模糊、玻璃与侧边栏性能优化
+减少 miuix-blur 与 miuix-glass 中的重组与内存分配（3f56c659），并简化顶栏 band 实现以降低重组开销（daa2d15f）。
+优化侧边栏性能 (#489)。
+📋 完整更新日志 (Full Changelog)
+性能优化 (Performance)
+优化侧边栏性能 (#489)
+减少 miuix-blur 与 miuix-glass 中的重组与内存分配（3f56c659）
+减少重组并简化顶栏 band 实现（daa2d15f）
+修复 (Fixes)
+Glass：支持负向越界滚动驱动显式 GlassTopAppBar（b31c60f2）
+Glass：修复列表内 GlassTabRow 静止不透明度异常与淡出闪烁（0320daa0）
+Glass：恢复顶栏 band 渐隐效果并追踪折叠进度（715ac29a）
+示例应用 (Example)
+在 TabRow 位置切换时重置 GlassPage 滚动位置至顶部（c16dfa12）
+拆分 ThemeSettingsPage 并为 FPSMonitor 使用 JankStats（6d08f0b4）
+将 LazyColumn 卡片拆分为按行 items 并门控紧凑模式背景（3526cfe2）
+依赖与构建 (Dependencies & Build)
+com.android.tools.build:gradle 更新至 9.5.2 (#491)
+com.diffplug.spotless:spotless-plugin-gradle 更新至 8.12.0 (#492)
+org.jetbrains.compose.hot-reload 更新至 1.3.0 (#490)
+Full Changelog: v0.9.5-beta02...3526cfe
+
+Assets
+2
+7 people reacted
+v0.9.5-beta02
+v0.9.5-beta02 Pre-release
+@YuKongA YuKongA released this Nov 20
+ v0.9.5-beta02
+ 66248ba 
+Changes since v0.9.5-beta01
+
+✨ Highlights
+1. New miuix-glass Components & Refined Interactions
+GlassTextField & GlassSearchOverlay: Added GlassTextField (TextFieldState-based) and promoted GlassSearchOverlay into miuix-glass with blurEnabled fallback and scroll-driven glass fade-in for search results.
+GlassNavigationRail & GlassTabRow: Added morphing animations for GlassNavigationRail secondary items and selection indicator, and animated GlassTabRow material transitions.
+GlassTopAppBar & GlassFloatingActionButton: Drove GlassTopAppBar progressive blur with maskProgress, aligned progressive blur insets with systemBars, skipped idle button backdrop capture, and refined GlassFloatingActionButton and Sink/Tilt feedback scaling.
+2. Zero-Recomposition ScrollBar & TopAppBar Sync
+Refactored ScrollBar as a zero-recomposition Modifier.Node with RTL and track support, unified adapters on ScrollIndicatorState with delta-based dragging and sibling pass-through, and added smooth TopAppBar collapse/expand sync.
+Reduced ScrollBarDefaults.TouchTargetWidth to 24.dp.
+Settled TopAppBar after mouse wheel scroll on Desktop and Web.
+3. Progressive Blur Pipeline & Performance Optimization
+Optimized the progressive blur pipeline with a 2x bridge, shader specialization, cascade[0] reuse for midSharpOverlay (dropping base2xLayer), and folded NoiseDither into the final blur pass to reduce HWUI overhead.
+Optimized ProgressIndicator recomposition, scroll/recomposition overhead, and Linux client shadow overdraw for opaque windows.
+4. Compose Multiplatform 1.13.0-rc01 & miuix-window Improvements
+Bumped Compose Multiplatform to 1.13.0-rc01 and Gradle to 9.9.2 (#488).
+Adopted Compose 1.13.0 APIs: computedStateOf, CapturedAnimatedVisibility, and DialogProperties.scrimAlpha = 0f on Android.
+Moved window callbacks (onVisibleChange, onResizeEdgeChange) out of MiuixWindowProperties onto MiuixWindow / MiuixDialogWindow, marked MiuixWindowProperties and MiuixWindowInfo @Immutable, and switched their CompositionLocals to compositionLocalOf.
+⚠️ Breaking Changes
+MiuixWindowProperties API & Callback Relocation (miuix-window)
+Removed the Window generic parameter from MiuixWindowProperties.
+Moved onVisibleChange and onResizeEdgeChange from MiuixWindowProperties directly to MiuixWindow and MiuixDialogWindow.
+ScrollBar Refactored on ScrollIndicatorState (miuix-ui)
+Rewrote ScrollBar as a Modifier.Node (Modifier.verticalScrollBar / Modifier.horizontalScrollBar) while keeping VerticalScrollBar / HorizontalScrollBar composables (with topAppBarScrollBehavior: ScrollBehavior? = null).
+Unified rememberScrollBarAdapter around ScrollableState.scrollIndicatorState, removing per-state overloads (ScrollState, LazyListState, LazyGridState, LazyStaggeredGridState), LazyLineContentAdapter, and legacy ScrollBarAdapter drag helpers (onDragStarted, onDragDelta).
+Compose Multiplatform 1.13.0-rc01 Requirement
+The library now targets Compose Multiplatform 1.13.0-rc01 and uses 1.13.0 APIs (computedStateOf, CapturedAnimatedVisibility, DialogProperties.scrimAlpha).
+🛠️ Migration Guide
+miuix-window:
+Remove the type argument from MiuixWindowProperties (use MiuixWindowProperties instead of MiuixWindowProperties<Window>).
+Pass onVisibleChange and onResizeEdgeChange directly to MiuixWindow(...) / MiuixDialogWindow(...) instead of MiuixWindowProperties(...).
+ScrollBar:
+Replace old per-state rememberScrollBarAdapter(...) calls with rememberScrollBarAdapter(scrollState: ScrollableState, reverseLayout: Boolean = false) or use Modifier.verticalScrollBar(...) / Modifier.horizontalScrollBar(...) directly (with optional topAppBarScrollBehavior).
+📋 Full Changelog
+Features
+miuix-glass: Add GlassTextField
+miuix-glass: Move GlassSearchOverlay to miuix-glass with blurEnabled fallback and scroll-driven glass fade-in
+miuix-glass: Animate GlassNavigationRail secondary items, secondary morph, and indicator
+miuix-glass: Animate GlassTabRow material transitions
+miuix-glass: Refine GlassFloatingActionButton and adapt Sink/Tilt feedback to component size
+miuix-ui: Refactor ScrollBar with ScrollIndicatorState, add Modifier.verticalScrollBar / Modifier.horizontalScrollBar, and support smooth TopAppBar collapse/expand sync
+Performance
+Optimize progressive blur pipeline with 2x bridge, shader specialization, cascade[0] reuse (midSharpOverlay), folded NoiseDither, and reduced HWUI overhead
+Skip GlassTopAppBar button backdrop capture when idle
+Optimize ProgressIndicator recomposition and blur bridge thresholds
+Reduce scroll and recomposition overhead across UI components
+Reduce Linux client shadow overdraw for opaque windows
+Adopt Compose 1.13.0 computedStateOf and CapturedAnimatedVisibility
+Fixes
+Glass: Support dynamic color in glass components
+Glass: Drive GlassTopAppBar progressive blur with maskProgress and align insets with systemBars
+Glass: Drive GlassTopAppBar icon button material/shadow coherently at threshold
+Glass: Prevent badge clipping while dragging GlassNavigationBar
+Glass: Avoid double bottom padding with captionBar on floating navigation bars and adjust GlassSearchOverlay shadow
+TopAppBar: Restore action icons placement in SmallTopAppBar (#485)
+TopAppBar: Improve title alignment and rail avoidance
+TopAppBar: Settle TopAppBar after mouse wheel scroll on desktop and web (restricted to mouse wheel input)
+Layout & Insets: Add horizontal safe insets to bottom bars and fix API 29 rotation
+Layout & Insets: Fix BadgedBox unbounded width measurement for badges inside tight constraints
+UI: Reduce ScrollBarDefaults.TouchTargetWidth to 24.dp
+Dependencies & Build
+Bump Compose Multiplatform to 1.13.0-rc01
+Update Gradle to 9.9.2 (#488)
+Prefer mavenCentral over gradlePluginPortal in build-logic
+Remove deprecated currentOs
+Migrate docs demo to wasmJs and use wasmJsBrowserDistribution in docs workflow
+Remove smallBinary, cache Xcode DerivedData in CI, optimize macOS/iOS CI and snapshot publishing
+Add hiddenapibypass 6.2 to version catalog
+✨ 高光 (Highlights)
+1. miuix-glass 新增组件与交互打磨
+GlassTextField 与 GlassSearchOverlay：新增基于 TextFieldState 的 GlassTextField；将 GlassSearchOverlay 移入 miuix-glass，补充 blurEnabled 降级回退，并在结果列表滚动时渐显搜索玻璃背景。
+GlassNavigationRail 与 GlassTabRow：为 GlassNavigationRail 二级导航项、变形效果与指示器添加动画，并为 GlassTabRow 添加材质过渡动画。
+GlassTopAppBar 与 GlassFloatingActionButton：使用 maskProgress 驱动 GlassTopAppBar 渐进模糊并对齐 systemBars insets，空闲时跳过按钮背景捕获；优化 GlassFloatingActionButton 与按组件尺寸自适应的 Sink/Tilt 反馈。
+2. 零重组 ScrollBar 与 TopAppBar 联动
+使用 Modifier.Node 重构 ScrollBar，支持 RTL 与轨道显示，基于 ScrollIndicatorState 统一适配器（增量拖拽与兄弟节点穿透），并支持与 TopAppBar 折叠/展开的平滑同步。
+将 ScrollBarDefaults.TouchTargetWidth 下调至 24.dp。
+支持桌面端与 Web 端鼠标滚轮滚动结束后自动归位 TopAppBar。
+3. 渐进式模糊管线与性能优化
+优化渐进式模糊管线：引入 2x bridge 与着色器特化，复用 cascade[0] 作为 midSharpOverlay（移除 base2xLayer），并将 NoiseDither 折叠进最终模糊 pass，降低 HWUI 开销。
+优化 ProgressIndicator 重组、通用滚动/重组开销，以及 Linux 不透明窗口的客户端阴影过度绘制。
+4. Compose Multiplatform 1.13.0-rc01 与 miuix-window 改进
+升级 Compose Multiplatform 至 1.13.0-rc01，Gradle 升级至 9.9.2 (#488)。
+全面采用 Compose 1.13.0 API：computedStateOf、CapturedAnimatedVisibility 以及 Android 端 DialogProperties.scrimAlpha = 0f。
+将 onVisibleChange 与 onResizeEdgeChange 回调从 MiuixWindowProperties 移至 MiuixWindow / MiuixDialogWindow，为 MiuixWindowProperties 与 MiuixWindowInfo 标记 @Immutable，并将相关 CompositionLocal 切换为 compositionLocalOf。
+⚠️ 破坏性更改 (Breaking Changes)
+MiuixWindowProperties API 调整与回调迁移（miuix-window）
+移除 MiuixWindowProperties 的 Window 泛型参数。
+将 onVisibleChange 和 onResizeEdgeChange 从 MiuixWindowProperties 移至 MiuixWindow 与 MiuixDialogWindow 参数中。
+ScrollBar 基于 ScrollIndicatorState 重构（miuix-ui）
+将 ScrollBar 重写为 Modifier.Node 实现（新增 Modifier.verticalScrollBar / Modifier.horizontalScrollBar），同时保留 VerticalScrollBar / HorizontalScrollBar composable（新增 topAppBarScrollBehavior: ScrollBehavior? = null）。
+将 rememberScrollBarAdapter 统一为基于 ScrollableState.scrollIndicatorState 的单一重载，移除了针对 ScrollState、LazyListState、LazyGridState、LazyStaggeredGridState 的独立重载、LazyLineContentAdapter 以及旧版 ScrollBarAdapter 拖拽方法（onDragStarted、onDragDelta）。
+Compose Multiplatform 1.13.0-rc01 依赖要求
+库已升级至 Compose Multiplatform 1.13.0-rc01 并使用 1.13.0 新 API（computedStateOf、CapturedAnimatedVisibility、DialogProperties.scrimAlpha）。
+🛠️ 迁移指南 (Migration Guide)
+miuix-window：
+移除 MiuixWindowProperties 的泛型参数（直接使用 MiuixWindowProperties）。
+将 onVisibleChange 与 onResizeEdgeChange 直接传入 MiuixWindow(...) / MiuixDialogWindow(...)，而非 MiuixWindowProperties(...)。
+ScrollBar：
+将旧版按具体状态类型调用的 rememberScrollBarAdapter(...) 替换为 rememberScrollBarAdapter(scrollState: ScrollableState, reverseLayout: Boolean = false)，或直接使用 Modifier.verticalScrollBar(...) / Modifier.horizontalScrollBar(...)（支持可选 topAppBarScrollBehavior）。
+📋 完整更新日志 (Full Changelog)
+新增功能 (Features)
+miuix-glass：新增 GlassTextField
+miuix-glass：将 GlassSearchOverlay 移至 miuix-glass，支持 blurEnabled 降级与搜索结果滚动渐显
+miuix-glass：为 GlassNavigationRail 二级导航项、变形效果与指示器添加动画
+miuix-glass：为 GlassTabRow 添加材质过渡动画
+miuix-glass...
+Read more
+Assets
+2
+4 people reacted
+v0.9.5-beta01
+v0.9.5-beta01 Pre-release
+@YuKongA YuKongA released this Nov 17
+ v0.9.5-beta01
+ 6d2554a
+✨ Highlights
+1. New miuix-glass & miuix-glass-icons Modules (OS4 Glass Material)
+Glass Surfaces & Components: Added GlassSurface, GlassPanel, GlassTopAppBar (with small title blur transition and fallback gradient), GlassNavigationBar (with animated action & capsule width), GlassNavigationRail (with expanded secondary items and badge support), GlassTabRow / GlassSegmentedTabRow (with horizontal drag and morphing indicator), GlassFloatingActionButton, GlassFloatingToolbar, GlassIconButton, GlassDialog, GlassBottomSheet, GlassPopup, GlassSecondaryPopup, GlassTransformPopup, GlassDropdownPopup, and GlassDropdownPreference.
+Glass Icon Set (miuix-glass-icons): Added MiuixIcons.Glass icon set.
+2. New miuix-material Module (Replaces miuix-shader)
+Introduced miuix-material as the unified module for OS4 glass styles (GlassStyle, GlassStyles, GlassMaterial, GlassMaterials, GlassShape, GlassShadow, GlassDefaults) and OS3 edge strokes (EdgeStroke, Modifier.edgeStroke).
+Consolidated RuntimeShader, RuntimeShaderCache, RenderEffect, DeviceTilt (rememberDeviceTilt), and TiltLight into miuix-material.
+3. New miuix-window Module (Desktop JVM)
+Added cross-platform desktop window & caption bar support via WindowDraggableArea (one per window).
+Linux Enhancements: Implemented Linux touch input (TouchPointerState), resize cursor theme loading, preserved caption anchors when restoring maximized windows, draggable native dialog captions, and click-to-regain-focus fixes.
+4. Blur & Progressive Blur Pipeline Optimization
+Reworked the blur level ladder and simplified the progressive blur stack to two levels, eliminating redundant Skiko sampling.
+Folded Android progressive unpremul pass into the ramp blend shader, precomputed normalized gradient uniforms, and shrunk the sharp band with half-precision weights.
+Lowered BlurDefaults.MaxBlurRadius to 100f.
+5. Theme & Interaction Improvements
+Automatically apply Spec2026 when ThemePaletteStyle.Cmf is selected.
+Automatically clear focus when the navigation top changes (miuix-nav).
+Improved cross-axis child gesture preservation and settling in HorizontalPager, and added PagerNonTouchScroll.
+Fixed iOS Scaffold inset crashes and adjusted bottom navigation bar spacing.
+Centered collapsed TopAppBar title and subtitle groups.
+⚠️ Breaking Changes
+miuix-shader Replaced by miuix-material; OS3 Highlight Stack Removed
+The miuix-shader module has been removed and replaced by miuix-material.
+The highlight package (Highlight, HighlightStyle, TiltLight, RuntimeShader, etc.) in miuix-blur has been removed or moved to miuix-material, and the OS3 edge stroke is now exposed as EdgeStroke / Modifier.edgeStroke.
+Removed iOS-like Pager Interception Mode
+Removed the iOS-like pager interception mode APIs from PagerGestureUtils.kt.
+Blur Default Upper Bound
+BlurDefaults.MaxBlurRadius is lowered to 100f, and the blur level ladder has been reworked.
+🛠️ Migration Guide
+miuix-shader → miuix-material:
+Replace the miuix-shader dependency with top.yukonga.miuix.kmp:miuix-material:<version>.
+Update imports for RuntimeShader, RuntimeShaderCache, RenderEffect, TiltLight, and DeviceTilt from miuix-blur / miuix-shader to top.yukonga.miuix.kmp.material.*.
+Replace miuix-blur OS3 Highlight / HighlightStyle usage with EdgeStroke and Modifier.edgeStroke(...) from miuix-material.
+Pager Gestures: Remove calls to the deleted iOS-like pager interception mode; default pager gesture handling now preserves cross-axis child gestures out of the box.
+📋 Full Changelog
+Features
+miuix-glass: Add OS4 glass components (GlassSurface, GlassPanel, GlassTopAppBar, GlassNavigationBar, GlassSegmentedTabRow, GlassIconButton, GlassDialog, GlassBottomSheet, GlassPopup, GlassSecondaryPopup, GlassTransformPopup, GlassDropdownPopup, GlassDropdownPreference) (#423, #478)
+miuix-glass: Add GlassNavigationRail with expanded secondary items and badge support (#484)
+miuix-glass: Add GlassFloatingActionButton and GlassFloatingToolbar
+miuix-glass-icons: Add MiuixIcons.Glass icon set (#483)
+miuix-material: Introduce unified material & shader module replacing miuix-shader and miuix-blur highlight stack
+miuix-window: Add desktop window & caption bar styling module with WindowDraggableArea, Linux touch input, and cursor theme loading (#457)
+Theme: Auto-apply Spec2026 when ThemePaletteStyle.Cmf is selected
+Navigation: Clear focus when navigation top changes (#441)
+UI: Add DialogSurfaceScope and BottomSheetSurfaceScope
+UI: Add OverscrollMotionNode
+UI: Add PagerNonTouchScroll
+UI: Add ProvideDisplayCutoutFix
+Performance
+Rework blur level ladder and simplify progressive blur stack to two levels (#479)
+Optimize progressive blur shaders, center sampling, and downscale
+Lower BlurDefaults.MaxBlurRadius to 100f
+Optimize scroll performance in UI components
+Cache ColorPalette grid geometry
+Update Android Baseline Profiles and Startup Profiles
+Fixes
+Layout & Insets: Prevent Scaffold inset crash on iOS
+Layout & Insets: Adjust iOS navigation bar bottom spacing
+Layout & Insets: Adjust floating navigation bar bottom spacing
+Layout & Insets: Center collapsed TopAppBar title and subtitle groups
+Layout & Insets: Fix display cutout insets on landscape tablets and foldables
+Layout & Insets: Keep display cutout stable while insets animate
+Layout & Insets: Handle unbounded width in BasicComponent measure (#469)
+Gestures & Pager: Preserve child gestures in cross-axis pager (#440)
+Gestures & Pager: Keep pager settling during child gestures
+Gestures & Pager: Cancel swipe dismissal on consumed pointer release
+Gestures & Pager: Slow down the PullToRefresh completion text fade
+Window (Linux): Fix Linux window not regaining focus on click
+Window (Linux): Fix Linux cursor not updating after leaving window edge
+Window (Linux): Preserve caption anchors when restoring maximized Linux windows
+Window (Linux): Keep native dialog captions draggable on Linux
+Dependencies & Build
+Update Kotlin to 2.4.21 (#453)
+Update Compose Multiplatform to 1.12.2 (#458)
+Update Gradle to 9.9.1 (#480)
+Update AGP to 9.5.1 (#473)
+Update kotlinx.serialization to 1.13.0 (#481)
+Update kotlinx-collections-immutable to 0.5.2
+Update androidx.navigationevent:navigationevent-compose to 1.2.0 (#452)
+Update material-color-utilities to 6.0.0
+Update Dokka to 2.3.0 (#474)
+Update Spotless to 8.11.0 (#471)
+Update io.nlopez.compose.rules:ktlint to 0.6.8 (#455)
+Update about.libraries to 15.3.0 (#456)
+Update androidx.test.uiautomator:uiautomator to 2.4.1 (#472)
+Add jna 5.19.1
+Add nucleus 2.5.18
+Migrate build plugins to build-logic composite build
+Re-enable TYPESAFE_PROJECT_ACCESSORS
+✨ 高光 (Highlights)
+1. 全新 miuix-glass & miuix-glass-icons 模块（OS4 玻璃材质移植）
+玻璃组件与表面：新增 GlassSurface、GlassPanel、GlassTopAppBar（含小标题模糊过渡与 fallback 渐变）、GlassNavigationBar（胶囊宽度与动作动画）、GlassNavigationRail（支持展开态二级导航项与角标）、GlassTabRow / GlassSegmentedTabRow（水平拖拽与变形指示器）、GlassFloatingActionButton、GlassFloatingToolbar、GlassIconButton、GlassDialog、GlassBottomSheet、GlassPopup、GlassSecondaryPopup、GlassTransformPopup、GlassDropdownPopup 与 GlassDropdownPreference。
+玻璃图标集 (miuix-glass-icons)：新增 MiuixIcons.Glass 图标集。
+2. 全新 miuix-material 模块（替代 miuix-shader）
+新增 miuix-material 作为统一材质模块，承载 OS4 玻璃样式（GlassStyle、GlassStyles、GlassMaterial、GlassMaterials、GlassShape、GlassShadow、GlassDefaults）与 OS3 边缘描边（EdgeStroke、Modifier.edgeStroke）。
+将 RuntimeShader、RuntimeShaderCache、RenderEffect 抽象、DeviceTilt (rememberDeviceTilt) 与 TiltLight 整合至 miuix-material。
+3. 全新 miuix-window 模块（Desktop JVM 窗口增强）
+提供跨平台桌面窗口与标题栏拖拽能力：WindowDraggableArea（每个窗口仅限一个）。
+Linux 深度适配：实现 Linux 触摸输入 (TouchPointerState)、窗口边缘缩放光标主题加载、最大化恢复时的标题栏锚点保持、原生对话框标题栏拖拽及点击恢复焦点修复。
+4. 模糊与渐进式模糊管线大幅优化
+重做模糊层级阶梯，将渐进式模糊栈简化为两级，消除 Skiko 端冗余采样。
+将 Android 端渐进式模糊 unpremul pass 折叠进 ramp blend 着色器，预计算归一化渐变 uniforms，并缩小 sharp band 与使用半精度权重。
+将 BlurDefaults.MaxBlurRadius 下调至 100f。
+选择 ThemePaletteStyle.Cmf 时自动应用 Spec2026。
+导航栈顶变化时自动清除焦点 (miuix-nav)。
+改进 HorizontalPager 交叉轴子手势保留与惯性滑动，并新增 PagerNonTouchScroll。
+修复 iOS Scaffold inset 崩溃并调整底部导航栏间距。
+居中折叠态 TopAppBar 标题与副标题组。
+⚠️ 破坏性更改 (Breaking Changes)
+miuix-shader 替换为 miuix-material，移除 OS3 Highlight 栈
+miuix-shader 模块已移除，由 miuix-material 替代。
+miuix-blur 中的 highlight 包（Highlight、HighlightStyle、TiltLight、RuntimeShader 等）已移除或迁移至 miuix-material，OS3 边缘描边统一通过 EdgeStroke / Modifier.edgeStroke 提供。
+移除 iOS-like Pager 拦截模式
+删除 PagerGestureUtils.kt 中的 iOS-like pager interception mode 相关 API。
+模糊默认上限调整
+BlurDefaults.MaxBlurRadius 下调至 100f，并重做了模糊层级阶梯。
+🛠️ 迁移指南 (Migration Guide)
+miuix-shader → miuix-material：
+将 miuix-shader 依赖替换为 top.yukonga.miuix.kmp:miuix-material:<version>。
+将原 miuix-blur / miuix-shader 中的 RuntimeShader、RuntimeShaderCache、RenderEffect、TiltLight、DeviceTilt 导入路径更新为 top.yukonga.miuix.kmp.material.*。
+将原 miuix-blur 的 OS3 Highlight / HighlightStyle 替换为 miuix-material 中的 EdgeStroke 与 Modifier.edgeStroke(...)。
+Pager 手势：移除对已删除的 iOS-like pager interception mode 的调用，默认 Pager 手势已内置交叉轴子手势保留。
+...

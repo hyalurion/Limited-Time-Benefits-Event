@@ -6,23 +6,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.chronie.gift.R
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 /**
- * Update available prompt.
+ * Update available prompt in a liquid-glass dialog.
  *
  * The dialog must stay composed across the whole hide animation, so [show] is
- * handed straight to [WindowDialog] instead of wrapping it in `if (show)`. That
- * wrapper used to tear the dialog out of the composition the instant the flag
- * flipped, which skipped the 260 ms exit animation and made it vanish. The
- * caller keeps the update metadata until after the animation anyway.
+ * handed straight to [GlassDialog] instead of wrapping it in `if (show)`.
  */
 @Composable
 fun UpdateDialog(
@@ -30,14 +30,16 @@ fun UpdateDialog(
     versionName: String,
     changelog: String,
     fileSize: String,
+    backdrop: Backdrop?,
     onUpdate: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    WindowDialog(
+    GlassDialog(
+        onDismissRequest = onDismiss,
+        show = show,
+        backdrop = backdrop,
         title = stringResource(R.string.update_dialog_title),
         summary = changelog,
-        show = show,
-        onDismissRequest = onDismiss
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -45,7 +47,7 @@ fun UpdateDialog(
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth(),
-                contentAlignment = androidx.compose.ui.Alignment.Center
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.update_version_name).format(versionName),
@@ -54,17 +56,22 @@ fun UpdateDialog(
                 )
             }
 
-            TextButton(
-                text = stringResource(R.string.update_dialog_button).format(fileSize),
+            GlassDialogButton(
                 onClick = onUpdate,
+                role = GlassDialogButtonRole.Primary,
                 modifier = Modifier.fillMaxWidth()
-            )
+            ) {
+                Text(
+                    text = stringResource(R.string.update_dialog_button).format(fileSize),
+                    style = MiuixTheme.textStyles.button
+                )
+            }
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                contentAlignment = androidx.compose.ui.Alignment.Center
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.update_dialog_hint),

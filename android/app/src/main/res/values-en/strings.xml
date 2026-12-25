@@ -178,4 +178,11 @@
     <string name="monitor_uptime_hour">%1$dh</string>
     <string name="monitor_uptime_minute">%1$dm</string>
     <string name="monitor_uptime_second">%1$ds</string>
+    <string name="server_address_section">Server Address</string>
+    <string name="server_api_address_label">Event API URL</string>
+    <string name="server_monitor_address_label">Monitor URL</string>
+    <string name="server_address_save">Save</string>
+    <string name="server_address_reset">Reset</string>
+    <string name="server_address_invalid">Enter a valid http(s) URL</string>
+    <string name="server_address_saved">Server address saved</string>
 </resources>

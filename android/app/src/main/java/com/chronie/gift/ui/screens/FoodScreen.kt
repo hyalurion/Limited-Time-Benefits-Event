@@ -19,16 +19,20 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -65,6 +69,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toIntSize
+import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.R
 import com.chronie.gift.data.FoodItem
 import com.chronie.gift.data.FoodStore
@@ -73,18 +78,20 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.Card
+import com.chronie.gift.ui.LocalShellIsWide
+import com.chronie.gift.ui.LocalShowFloatingNavBar
+import com.chronie.gift.ui.theme.GiftIcons
+import com.chronie.gift.ui.theme.GlassActionButton
+import com.chronie.gift.ui.theme.GlassSurfaceCard
+import com.chronie.gift.ui.theme.PageBackdrop
+import com.chronie.gift.ui.theme.rememberPageBackdrop
+import com.chronie.gift.ui.theme.reserveFloatingNavSpace
+import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Forward
-import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.MindMap
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.core.content.FileProvider
 import java.io.File
@@ -279,10 +286,16 @@ fun FoodScreen() {
     }
 
     val buttonIcon = when {
-        isSpinning -> MiuixIcons.Refresh
-        selectedFood != null -> MiuixIcons.MindMap
-        else -> MiuixIcons.Help
+        isSpinning -> GiftIcons.Refresh
+        selectedFood != null -> GiftIcons.MindMap
+        else -> GiftIcons.Help
     }
+
+    val screenBackdrop = rememberPageBackdrop()
+    val isWideShell = LocalShellIsWide.current
+    // On wide screens the shell already renders a top floating tab bar; adding a second
+    // screen-level top app bar would double the top safe area.
+    val hideInnerTopBar = isWideShell && LocalShowFloatingNavBar.current
 
     Scaffold(
         modifier = Modifier
@@ -296,90 +309,114 @@ fun FoodScreen() {
                 drawLayer(graphicsLayer)
             },
         topBar = {
-            SmallTopAppBar(
-                title = stringResource(id = R.string.tab_home),
-                actions = {
-                    IconButton(onClick = share) {
+            if (!hideInnerTopBar) {
+                GlassTopAppBar(
+                    style = GlassDefaults.style(isDarkGlassTheme()),
+                    title = stringResource(id = R.string.tab_home),
+                    expandable = false,
+                    progressiveBlur = true,
+                    backdrop = screenBackdrop,
+                    defaultWindowInsetsPadding = !isWideShell,
+                    actions = {
+                        GlassIconButton(onClick = share, style = GlassDefaults.style(isDarkGlassTheme())) {
+                            Icon(
+                                imageVector = GiftIcons.Share,
+                                contentDescription = shareContentDesc
+                            )
+                        }
+                    }
+                )
+            }
+        },
+        contentWindowInsets = if (hideInnerTopBar) {
+            WindowInsets(0)
+        } else {
+            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        }
+    ) { paddingValues ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            PageBackdrop(screenBackdrop)
+            if (hideInnerTopBar) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 6.dp, end = 16.dp)
+                ) {
+                    GlassIconButton(
+                        onClick = share,
+                        backdrop = screenBackdrop,
+                        style = GlassDefaults.style(isDarkGlassTheme())
+                    ) {
                         Icon(
-                            imageVector = MiuixIcons.Forward,
+                            imageVector = GiftIcons.Share,
                             contentDescription = shareContentDesc
                         )
                     }
                 }
-            )
-        }
-    ) { paddingValues ->
-        // The floating bottom bar lives in the *outer* GiftApp Scaffold and is
-        // not counted by this screen's own inner Scaffold paddingValues (it is
-        // only shown on narrow screens; wide screens use a top bar instead).
-        // Reserve its height so the spin button / result card are not occluded.
-        val isWide = LocalConfiguration.current.screenWidthDp >= 600
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .then(
-                    if (!isWide) {
-                        Modifier.navigationBarsPadding().padding(bottom = 80.dp)
-                    } else {
-                        Modifier
-                    }
-                )
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Wheel(
-                    items = items.toList(),
-                    rotation = rotation.value,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
-
-            if (!isSpinning) {
-                if (selectedFood != null) {
-                    ResultCard(food = selectedFood!!)
-                    Spacer(modifier = Modifier.height(16.dp))
-                } else if (items.isEmpty()) {
-                    Text(
-                        text = stringResource(id = R.string.food_empty_hint),
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceContainerVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(vertical = 16.dp)
-                    )
-                }
-            }
-
-            Button(
-                onClick = spin,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isSpinning
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .reserveFloatingNavSpace(isWideScreen = isWideShell)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = buttonIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = buttonText,
-                        style = MiuixTheme.textStyles.body1,
-                        fontWeight = FontWeight.Bold
+                    Wheel(
+                        items = items.toList(),
+                        rotation = rotation.value,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                if (!isSpinning) {
+                    if (selectedFood != null) {
+                        ResultCard(food = selectedFood!!, backdrop = screenBackdrop)
+                        Spacer(modifier = Modifier.height(16.dp))
+                    } else if (items.isEmpty()) {
+                        Text(
+                            text = stringResource(id = R.string.food_empty_hint),
+                            style = MiuixTheme.textStyles.body2,
+                            color = MiuixTheme.colorScheme.onSurfaceContainerVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
+                    }
+                }
+
+                GlassActionButton(
+                    onClick = spin,
+                    backdrop = screenBackdrop,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isSpinning
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = buttonIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = buttonText,
+                            style = MiuixTheme.textStyles.body1,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 }
@@ -622,8 +659,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSectors(items: 
 
 /** The winning dish, shown once the wheel has come to a stop. */
 @Composable
-private fun ResultCard(food: FoodItem) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun ResultCard(food: FoodItem, backdrop: top.yukonga.miuix.kmp.blur.Backdrop?) {
+    GlassSurfaceCard(backdrop = backdrop, modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

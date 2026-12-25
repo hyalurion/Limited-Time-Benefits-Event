@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
+import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.ui.theme.liquid.DampedDragAnimation
 import com.chronie.gift.ui.theme.liquid.InteractiveHighlight
 import com.chronie.gift.ui.theme.liquid.InnerShadow
@@ -69,14 +70,13 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.blur.highlight.LightPosition
-import top.yukonga.miuix.kmp.blur.highlight.LightSource
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
-import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.material.EdgeLightSource
+import top.yukonga.miuix.kmp.material.EdgePeak
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.edgeStroke
+import top.yukonga.miuix.kmp.material.sensor.rememberDeviceTilt
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.PI
 import kotlin.math.abs
@@ -128,24 +128,25 @@ enum class FloatingBottomBarMode {
     None
 }
 
-private val iosIndicatorSpecular: Highlight = Highlight(
+private val iosIndicatorSpecular: EdgeStroke = EdgeStroke(
     width = 1.dp,
-    alpha = 1f,
-    style = BloomStroke(
-        color = Color.White.copy(alpha = 0.12f),
-        innerBlurRadius = 2.0.dp,
-        primaryLight = LightSource(
-            position = LightPosition(0.5f, -0.3f, -0.05f),
-            color = Color.White,
-            intensity = 1f,
-        ),
-        secondaryLight = LightSource(
-            position = LightPosition(0.5f, 0.8f, -0.5f),
-            color = Color.White,
-            intensity = 0.4f,
-        ),
-        dualPeak = true,
+    bevel = 2.0.dp,
+    color = Color.White.copy(alpha = 0.12f),
+    primary = EdgeLightSource(
+        x = LIGHT_REF_X,
+        y = LIGHT_REF_Y - 1f,
+        z = -0.05f,
+        color = Color.White,
+        intensity = 1f,
     ),
+    secondary = EdgeLightSource(
+        x = LIGHT_REF_X,
+        y = 0.8f,
+        z = -0.5f,
+        color = Color.White,
+        intensity = 0.4f,
+    ),
+    peak = EdgePeak.Dual,
 )
 
 private const val LIGHT_REF_X = 0.5f
@@ -154,13 +155,12 @@ private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f
 
 @Composable
 private fun rememberGravityRotatedHighlight(
-    base: Highlight,
+    base: EdgeStroke,
     extraDegrees: Float = 0f,
-): Highlight {
-    val baseStyle = base.style as BloomStroke
+): EdgeStroke {
     val tilt by rememberDeviceTilt()
-    val rotatedPrimary = remember(tilt, baseStyle.primaryLight, extraDegrees) {
-        val basePrimary = baseStyle.primaryLight
+    val rotatedPrimary = remember(tilt, base.primary, extraDegrees) {
+        val basePrimary = base.primary
         val gx = tilt.gravityX
         val gy = tilt.gravityY
         val gMagSq = gx * gx + gy * gy
@@ -176,15 +176,12 @@ private fun rememberGravityRotatedHighlight(
         val lx = c * lx0 - s * ly0
         val ly = s * lx0 + c * ly0
         basePrimary.copy(
-            position = LightPosition(
-                x = LIGHT_REF_X + lx,
-                y = LIGHT_REF_Y + ly,
-                z = basePrimary.position.z,
-            ),
+            x = LIGHT_REF_X + lx,
+            y = LIGHT_REF_Y + ly,
         )
     }
     return remember(base, rotatedPrimary) {
-        base.copy(style = baseStyle.copy(primaryLight = rotatedPrimary))
+        base.copy(primary = rotatedPrimary)
     }
 }
 
@@ -267,7 +264,7 @@ fun FloatingBottomBar(
     contentGap: Dp = 20.dp,
     content: @Composable RowScope.() -> Unit
 ) {
-    val isInDark = MiuixTheme.colorSchemeMode == ColorSchemeMode.Dark
+    val isInDark = isDarkGlassTheme()
     val pillShape = remember { CircleShape }
     val isLiquidGlassMode = mode == FloatingBottomBarMode.LiquidGlass
     val isBlurMode = mode == FloatingBottomBarMode.Blur
@@ -572,8 +569,7 @@ fun FloatingBottomBar(
                                         refractionAmount = 24.dp.toPx(),
                                     )
                                 },
-                                highlight = { baseHighlight.copy(alpha = 0.75f) },
-                                layerBlock = {
+                            layerBlock = {
                                     val width = size.width.coerceAtLeast(1f)
                                     val s = lerp(
                                         1f,
@@ -585,6 +581,7 @@ fun FloatingBottomBar(
                                 },
                                 onDrawSurface = { drawRect(containerColor) },
                             )
+                            .edgeStroke(shape = pillShape, stroke = baseHighlight, alpha = 0.75f)
                         } else if (isBlurMode) {
                             Modifier.drawBackdrop(
                                 backdrop = backdrop,
@@ -685,9 +682,6 @@ fun FloatingBottomBar(
                                     chromaticAberration = 0.5f,
                                 )
                             },
-                            highlight = {
-                                pillHighlight.copy(alpha = dampedDragAnimation.pressProgress)
-                            },
                             layerBlock = {
                                 scaleX = dampedDragAnimation.scaleX
                                 scaleY = dampedDragAnimation.scaleY
@@ -704,6 +698,11 @@ fun FloatingBottomBar(
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))
                             },
+                        )
+                        .edgeStroke(
+                            shape = pillShape,
+                            stroke = { pillHighlight },
+                            alpha = { dampedDragAnimation.pressProgress },
                         )
                         .innerShadow(shape = pillShape) {
                             InnerShadow(

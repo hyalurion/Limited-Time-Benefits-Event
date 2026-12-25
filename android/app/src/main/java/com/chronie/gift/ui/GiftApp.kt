@@ -21,12 +21,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -34,32 +30,33 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.chronie.gift.data.ThemeManager
-import com.chronie.gift.data.TabManager
-import com.chronie.gift.data.UpdateChecker
+import com.chronie.gift.R
+import com.chronie.gift.data.AppDownloadManager
+import com.chronie.gift.data.ApkInstaller
 import com.chronie.gift.data.LanguageManager
+import com.chronie.gift.data.ServerConfig
+import com.chronie.gift.data.TabManager
+import com.chronie.gift.data.ThemeManager
+import com.chronie.gift.data.UpdateChecker
 import com.chronie.gift.ui.components.FloatingBottomBar
 import com.chronie.gift.ui.components.FloatingBottomBarItem
 import com.chronie.gift.ui.components.FloatingBottomBarMode
-import com.chronie.gift.data.AppDownloadManager
-import com.chronie.gift.data.ApkInstaller
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import com.chronie.gift.ui.components.UpdateDialog
 import com.chronie.gift.ui.navigation.AnswersKey
 import com.chronie.gift.ui.navigation.FoodSettingsKey
-import com.chronie.gift.ui.permissions.rememberLocalNetworkPermissionRequester
 import com.chronie.gift.ui.navigation.HomeKey
 import com.chronie.gift.ui.navigation.LicensesKey
 import com.chronie.gift.ui.navigation.SettingsKey
@@ -68,23 +65,37 @@ import com.chronie.gift.ui.navigation.TAB_KEYS
 import com.chronie.gift.ui.navigation.TabNavKey
 import com.chronie.gift.ui.navigation.rememberGiftNavigator
 import com.chronie.gift.ui.navigation.tabKeyOf
+import com.chronie.gift.ui.permissions.rememberLocalNetworkPermissionRequester
 import com.chronie.gift.ui.screens.AnswerKeysScreen
 import com.chronie.gift.ui.screens.FoodScreen
 import com.chronie.gift.ui.screens.FoodSettingsScreen
-import com.chronie.gift.R
 import com.chronie.gift.ui.screens.LicensesScreen
-import com.chronie.gift.ui.screens.SettingsScreen
 import com.chronie.gift.ui.screens.ServerStatusScreen
-import top.yukonga.miuix.kmp.theme.ColorSchemeMode
-import top.yukonga.miuix.kmp.theme.ThemeController
+import com.chronie.gift.ui.screens.SettingsScreen
+import com.chronie.gift.ui.theme.GiftIcons
 import com.chronie.gift.ui.theme.GiftTheme
 import com.chronie.gift.ui.theme.LanguageController
-import top.yukonga.miuix.kmp.icon.MiuixIcons
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.icon.extended.File
-import top.yukonga.miuix.kmp.icon.extended.SearchDevice
+import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.ThemeController
+
+/** Root recorded backdrop shared by the custom glass shell and in-page glass surfaces. */
+val LocalGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/** True when the shell places its floating nav bar at the top instead of the bottom. */
+val LocalShellIsWide = staticCompositionLocalOf { false }
+
+/** True when the floating nav bar is shown (root tabs only); hides redundant in-page top bars. */
+val LocalShowFloatingNavBar = staticCompositionLocalOf { false }
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -139,7 +150,6 @@ fun GiftApp() {
         tabManager.saveTab(selectedTab.tabId)
     }
 
-    
     // Theme management
     val themeManager = remember { ThemeManager(context) }
     val savedTheme = themeManager.getSavedTheme()
@@ -148,11 +158,11 @@ fun GiftApp() {
         "dark" -> ColorSchemeMode.Dark
         else -> ColorSchemeMode.System
     }
-    
+
     var currentThemeMode by remember {
         mutableStateOf(initialThemeMode)
     }
-    
+
     // Update theme mode callback
     val updateThemeMode = { newThemeMode: String ->
         val colorSchemeMode = when (newThemeMode) {
@@ -190,7 +200,7 @@ fun GiftApp() {
     var changelog by remember { mutableStateOf("") }
     var fileSize by remember { mutableStateOf("") }
     var isCheckingUpdate by remember { mutableStateOf(false) }
-    
+
     // Get current app version
     val currentVersion = remember {
         try {
@@ -199,16 +209,16 @@ fun GiftApp() {
             "1.0.0"
         }
     }
-    
+
     // Check for updates function
     val checkForUpdates = suspend {
         isCheckingUpdate = true
         try {
-            val updateChecker = UpdateChecker()
+            val updateChecker = UpdateChecker(ServerConfig.getApiBaseUrl(context))
             val updateInfo = withContext(Dispatchers.IO) {
                 updateChecker.checkForUpdates(currentVersion, languageController.languageCode)
             }
-            
+
             if (updateInfo != null) {
                 latestVersion = updateInfo.latestVersion ?: ""
                 downloadUrl = updateInfo.downloadUrl ?: ""
@@ -232,7 +242,7 @@ fun GiftApp() {
             isCheckingUpdate = false
         }
     }
-    
+
     // Automatically check for updates when app starts
     LaunchedEffect(Unit) {
         lnpRequester.ensure { scope.launch { checkForUpdates() } }
@@ -279,306 +289,321 @@ fun GiftApp() {
             Toast.makeText(context, context.getString(R.string.update_download_failed), Toast.LENGTH_SHORT).show()
         }
     }
-    
+
     // Move GiftTheme call here to ensure theme changes are applied immediately
     val themeController = remember(currentThemeMode) {
         ThemeController(currentThemeMode)
     }
     GiftTheme(controller = themeController, languageController = languageController) {
-        val backdrop = rememberLayerBackdrop()
+        val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isWideScreen = maxWidth >= 600.dp
-            val navMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                FloatingBottomBarMode.LiquidGlass
-            } else {
-                FloatingBottomBarMode.None
-            }
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    bottomBar = {
-                        // Bottom liquid-glass nav bar — visible on narrow screens (< 600dp)
-                        AnimatedContent(
-                            targetState = isWideScreen,
-                            transitionSpec = {
-                                if (targetState) {
-                                    // Exiting bottom mode: slide down + fade out
-                                    (fadeIn(tween(250))) togetherWith
-                                        (slideOutVertically(tween(300)) { it } + fadeOut(tween(200)))
-                                } else {
-                                    // Entering bottom mode: slide up + fade in
-                                    (slideInVertically(tween(300)) { it } + fadeIn(tween(250))) togetherWith
-                                        (fadeOut(tween(200)))
-                                }
-                                .using(SizeTransform(clip = false))
-                            },
-                            label = "bottomNavTransition",
-            ) { wide ->
-                if (!wide && showNavBar) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .navigationBarsPadding()
-                                        .padding(horizontal = 16.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    FloatingBottomBar(
-                                        modifier = Modifier.wrapContentWidth(),
-                                        selectedIndex = {
-                                            TAB_KEYS.indexOf(selectedTab).coerceAtLeast(0)
-                                        },
-                                        onSelected = { index ->
-                                            onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
-                                        },
-                                        backdrop = backdrop,
-                                        tabsCount = 3,
-                                        mode = navMode,
-                                        autoWidth = true,
-                                        isTopMode = false,
-                                        contentGap = 12.dp,
-                                    ) {
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(HomeKey) },
-                                            tabIndex = 0,
-                                        ) {
-                                            Icon(
-                                                imageVector = MiuixIcons.SearchDevice,
-                                                contentDescription = stringResource(R.string.tab_home),
-                                            )
-                                            Text(
-                                                stringResource(R.string.tab_home),
-                                                fontSize = 11.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(AnswersKey) },
-                                            tabIndex = 1,
-                                        ) {
-                                            Icon(
-                                                imageVector = MiuixIcons.File,
-                                                contentDescription = stringResource(R.string.tab_answers),
-                                            )
-                                            Text(
-                                                stringResource(R.string.tab_answers),
-                                                fontSize = 11.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                            )
-                                        }
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(SettingsKey) },
-                                            tabIndex = 2,
-                                        ) {
-                                            Icon(
-                                                imageVector = MiuixIcons.Settings,
-                                                contentDescription = stringResource(R.string.tab_settings),
-                                            )
-                                            Text(
-                                                stringResource(R.string.tab_settings),
-                                                fontSize = 11.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    topBar = {
-                        // Top text-only nav bar — visible on wide screens (>= 600dp)
-                        AnimatedContent(
-                            targetState = isWideScreen,
-                            transitionSpec = {
-                                if (targetState) {
-                                    // Entering top mode: slide down + fade in
-                                    (slideInVertically(tween(300)) { -it } + fadeIn(tween(250))) togetherWith
-                                        (fadeOut(tween(200)))
-                                } else {
-                                    // Exiting top mode: slide up + fade out
-                                    (fadeIn(tween(250))) togetherWith
-                                        (slideOutVertically(tween(300)) { -it } + fadeOut(tween(200)))
-                                }
-                                .using(SizeTransform(clip = false))
-                            },
-                            label = "topNavTransition",
-            ) { wide ->
-                if (wide && showNavBar) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .statusBarsPadding()
-                                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    FloatingBottomBar(
-                                        modifier = Modifier.wrapContentWidth(),
-                                        selectedIndex = {
-                                            TAB_KEYS.indexOf(selectedTab).coerceAtLeast(0)
-                                        },
-                                        onSelected = { index ->
-                                            onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
-                                        },
-                                        backdrop = backdrop,
-                                        tabsCount = 3,
-                                        mode = navMode,
-                                        autoWidth = true,
-                                        isTopMode = true,
-                                    ) {
-                                        // Top mode: text-only, no icons
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(HomeKey) },
-                                            tabIndex = 0,
-                                        ) {
-                                            Text(
-                                                stringResource(R.string.tab_home),
-                                                fontSize = 14.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(AnswersKey) },
-                                            tabIndex = 1,
-                                        ) {
-                                            Text(
-                                                stringResource(R.string.tab_answers),
-                                                fontSize = 14.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        FloatingBottomBarItem(
-                                            onClick = { onTabSelected(SettingsKey) },
-                                            tabIndex = 2,
-                                        ) {
-                                            Text(
-                                                stringResource(R.string.tab_settings),
-                                                fontSize = 14.sp,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                ) {
-                    Box(Modifier.layerBackdrop(backdrop)) {
-                        NavDisplay(
-                            backStack = backStack,
-                            modifier = Modifier.fillMaxSize(),
-                            onBack = { navigator.pop() },
-                            // SaveableStateHolder keeps rememberSaveable state per destination across
-                            // navigation, the ViewModelStore decorator scopes ViewModels (and their
-                            // SavedStateHandle) to a single entry and clears them when it is popped.
-                            entryDecorators = listOf(
-                                rememberSaveableStateHolderNavEntryDecorator(),
-                                rememberViewModelStoreNavEntryDecorator(),
-                            ),
-                            transitionSpec = {
-                                (slideInHorizontally(
-                                    initialOffsetX = { it },
-                                    animationSpec = tween(300)
-                                ) + fadeIn(animationSpec = tween(300))) togetherWith
-                                    (slideOutHorizontally(
-                                        targetOffsetX = { -it },
-                                        animationSpec = tween(300)
-                                    ) + fadeOut(animationSpec = tween(300)))
-                            },
-                            popTransitionSpec = {
-                                (slideInHorizontally(
-                                    initialOffsetX = { -it },
-                                    animationSpec = tween(300)
-                                ) + fadeIn(animationSpec = tween(300))) togetherWith
-                                    (slideOutHorizontally(
-                                        targetOffsetX = { it },
-                                        animationSpec = tween(300)
-                                    ) + fadeOut(animationSpec = tween(300)))
-                            },
-                            // Drives the predictive back gesture with the same visuals as a normal pop
-                            predictivePopTransitionSpec = {
-                                (slideInHorizontally(
-                                    initialOffsetX = { -it },
-                                    animationSpec = tween(300)
-                                ) + fadeIn(animationSpec = tween(300))) togetherWith
-                                    (slideOutHorizontally(
-                                        targetOffsetX = { it },
-                                        animationSpec = tween(300)
-                                    ) + fadeOut(animationSpec = tween(300)))
-                            },
-                            entryProvider = entryProvider {
-                                entry<HomeKey> {
-                                    // The home tab is the "What to eat" wheel.
-                                    FoodScreen()
-                                }
-                                entry<AnswersKey> {
-                                    AnswerKeysScreen()
-                                }
-                                entry<SettingsKey> {
-                                    SettingsScreen(
-                                        onThemeUpdated = updateThemeMode,
-                                        onLanguageUpdated = updateLanguageCode,
-                                        currentLanguageCode = languageController.languageCode,
-                                        onCheckUpdate = {
-                                            lnpRequester.ensure { scope.launch { checkForUpdates() } }
-                                        },
-                                        isCheckingUpdate = isCheckingUpdate,
-                                        onNavigateToLicenses = {
-                                            navigator.push(LicensesKey)
-                                        },
-                                        onNavigateToFoodSettings = {
-                                            navigator.push(FoodSettingsKey)
-                                        },
-                                        onNavigateToServerStatus = {
-                                            navigator.push(ServerStatusKey)
-                                        }
-                                    )
-                                }
-                                entry<LicensesKey> {
-                                    LicensesScreen(
-                                        onBack = {
-                                            navigator.pop()
-                                        }
-                                    )
-                                }
-                                entry<FoodSettingsKey> {
-                                    FoodSettingsScreen(
-                                        onBack = {
-                                            navigator.pop()
-                                        }
-                                    )
-                                }
-                                entry<ServerStatusKey> {
-                                    ServerStatusScreen(
-                                        onBack = {
-                                            navigator.pop()
-                                        }
-                                    )
-                                }
-                            }
-                        )
-                    }
+        CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val isWideScreen = maxWidth >= 600.dp
+                val navMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    FloatingBottomBarMode.LiquidGlass
+                } else {
+                    FloatingBottomBarMode.None
                 }
 
-                // Update dialog - placed outside Scaffold but inside Box to ensure correct z-order
-                UpdateDialog(
-                    show = showUpdateDialog,
-                    versionName = latestVersion,
-                    changelog = changelog,
-                    fileSize = fileSize,
-                    onUpdate = handleUpdate,
-                    onDismiss = { showUpdateDialog = false }
-                )
+                CompositionLocalProvider(
+                    LocalShellIsWide provides isWideScreen,
+                    LocalShowFloatingNavBar provides showNavBar
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            containerColor = MiuixTheme.colorScheme.surface,
+                            bottomBar = {
+                                // Bottom liquid-glass nav bar — visible on narrow screens (< 600dp)
+                                AnimatedContent(
+                                    targetState = isWideScreen,
+                                    transitionSpec = {
+                                        if (targetState) {
+                                            // Exiting bottom mode: slide down + fade out
+                                            (fadeIn(tween(250))) togetherWith
+                                                (slideOutVertically(tween(300)) { it } + fadeOut(tween(200)))
+                                        } else {
+                                            // Entering bottom mode: slide up + fade in
+                                            (slideInVertically(tween(300)) { it } + fadeIn(tween(250))) togetherWith
+                                                (fadeOut(tween(200)))
+                                        }
+                                        .using(SizeTransform(clip = false))
+                                    },
+                                    label = "bottomNavTransition",
+                                ) { wide ->
+                                    if (!wide && showNavBar) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .navigationBarsPadding()
+                                                .padding(horizontal = 16.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            FloatingBottomBar(
+                                                modifier = Modifier.wrapContentWidth(),
+                                                selectedIndex = {
+                                                    TAB_KEYS.indexOf(selectedTab).coerceAtLeast(0)
+                                                },
+                                                onSelected = { index ->
+                                                    onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
+                                                },
+                                                backdrop = backdrop,
+                                                tabsCount = 3,
+                                                mode = navMode,
+                                                autoWidth = true,
+                                                isTopMode = false,
+                                                contentGap = 12.dp,
+                                            ) {
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(HomeKey) },
+                                                    tabIndex = 0,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = GiftIcons.Home,
+                                                        contentDescription = stringResource(R.string.tab_home),
+                                                    )
+                                                    Text(
+                                                        stringResource(R.string.tab_home),
+                                                        fontSize = 11.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(AnswersKey) },
+                                                    tabIndex = 1,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = GiftIcons.Answers,
+                                                        contentDescription = stringResource(R.string.tab_answers),
+                                                    )
+                                                    Text(
+                                                        stringResource(R.string.tab_answers),
+                                                        fontSize = 11.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    tabIndex = 2,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = GiftIcons.Settings,
+                                                        contentDescription = stringResource(R.string.tab_settings),
+                                                    )
+                                                    Text(
+                                                        stringResource(R.string.tab_settings),
+                                                        fontSize = 11.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            topBar = {
+                                // Top text-only nav bar — visible on wide screens (>= 600dp)
+                                AnimatedContent(
+                                    targetState = isWideScreen,
+                                    transitionSpec = {
+                                        if (targetState) {
+                                            // Entering top mode: slide down + fade in
+                                            (slideInVertically(tween(300)) { -it } + fadeIn(tween(250))) togetherWith
+                                                (fadeOut(tween(200)))
+                                        } else {
+                                            // Exiting top mode: slide up + fade out
+                                            (fadeIn(tween(250))) togetherWith
+                                                (slideOutVertically(tween(300)) { -it } + fadeOut(tween(200)))
+                                        }
+                                        .using(SizeTransform(clip = false))
+                                    },
+                                    label = "topNavTransition",
+                                ) { wide ->
+                                    if (wide && showNavBar) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .statusBarsPadding()
+                                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            FloatingBottomBar(
+                                                modifier = Modifier.wrapContentWidth(),
+                                                selectedIndex = {
+                                                    TAB_KEYS.indexOf(selectedTab).coerceAtLeast(0)
+                                                },
+                                                onSelected = { index ->
+                                                    onTabSelected(TAB_KEYS.getOrElse(index) { HomeKey })
+                                                },
+                                                backdrop = backdrop,
+                                                tabsCount = 3,
+                                                mode = navMode,
+                                                autoWidth = true,
+                                                isTopMode = true,
+                                            ) {
+                                                // Top mode: text-only, no icons
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(HomeKey) },
+                                                    tabIndex = 0,
+                                                ) {
+                                                    Text(
+                                                        stringResource(R.string.tab_home),
+                                                        fontSize = 14.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(AnswersKey) },
+                                                    tabIndex = 1,
+                                                ) {
+                                                    Text(
+                                                        stringResource(R.string.tab_answers),
+                                                        fontSize = 14.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                                FloatingBottomBarItem(
+                                                    onClick = { onTabSelected(SettingsKey) },
+                                                    tabIndex = 2,
+                                                ) {
+                                                    Text(
+                                                        stringResource(R.string.tab_settings),
+                                                        fontSize = 14.sp,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ) { paddingValues ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .layerBackdrop(backdrop)
+                            ) {
+                                NavDisplay(
+                                    backStack = backStack,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(top = if (isWideScreen) paddingValues.calculateTopPadding() else 0.dp),
+                                    onBack = { navigator.pop() },
+                                    // SaveableStateHolder keeps rememberSaveable state per destination across
+                                    // navigation, the ViewModelStore decorator scopes ViewModels (and their
+                                    // SavedStateHandle) to a single entry and clears them when it is popped.
+                                    entryDecorators = listOf(
+                                        rememberSaveableStateHolderNavEntryDecorator(),
+                                        rememberViewModelStoreNavEntryDecorator(),
+                                    ),
+                                    transitionSpec = {
+                                        (slideInHorizontally(
+                                            initialOffsetX = { it },
+                                            animationSpec = tween(300)
+                                        ) + fadeIn(animationSpec = tween(300))) togetherWith
+                                            (slideOutHorizontally(
+                                                targetOffsetX = { -it },
+                                                animationSpec = tween(300)
+                                            ) + fadeOut(animationSpec = tween(300)))
+                                    },
+                                    popTransitionSpec = {
+                                        (slideInHorizontally(
+                                            initialOffsetX = { -it },
+                                            animationSpec = tween(300)
+                                        ) + fadeIn(animationSpec = tween(300))) togetherWith
+                                            (slideOutHorizontally(
+                                                targetOffsetX = { it },
+                                                animationSpec = tween(300)
+                                            ) + fadeOut(animationSpec = tween(300)))
+                                    },
+                                    // Drives the predictive back gesture with the same visuals as a normal pop
+                                    predictivePopTransitionSpec = {
+                                        (slideInHorizontally(
+                                            initialOffsetX = { -it },
+                                            animationSpec = tween(300)
+                                        ) + fadeIn(animationSpec = tween(300))) togetherWith
+                                            (slideOutHorizontally(
+                                                targetOffsetX = { it },
+                                                animationSpec = tween(300)
+                                            ) + fadeOut(animationSpec = tween(300)))
+                                    },
+                                    entryProvider = entryProvider {
+                                        entry<HomeKey> {
+                                            // The home tab is the "What to eat" wheel.
+                                            FoodScreen()
+                                        }
+                                        entry<AnswersKey> {
+                                            AnswerKeysScreen()
+                                        }
+                                        entry<SettingsKey> {
+                                            SettingsScreen(
+                                                onThemeUpdated = updateThemeMode,
+                                                onLanguageUpdated = updateLanguageCode,
+                                                currentLanguageCode = languageController.languageCode,
+                                                onCheckUpdate = {
+                                                    lnpRequester.ensure { scope.launch { checkForUpdates() } }
+                                                },
+                                                isCheckingUpdate = isCheckingUpdate,
+                                                onNavigateToLicenses = {
+                                                    navigator.push(LicensesKey)
+                                                },
+                                                onNavigateToFoodSettings = {
+                                                    navigator.push(FoodSettingsKey)
+                                                },
+                                                onNavigateToServerStatus = {
+                                                    navigator.push(ServerStatusKey)
+                                                }
+                                            )
+                                        }
+                                        entry<LicensesKey> {
+                                            LicensesScreen(
+                                                onBack = {
+                                                    navigator.pop()
+                                                }
+                                            )
+                                        }
+                                        entry<FoodSettingsKey> {
+                                            FoodSettingsScreen(
+                                                onBack = {
+                                                    navigator.pop()
+                                                }
+                                            )
+                                        }
+                                        entry<ServerStatusKey> {
+                                            ServerStatusScreen(
+                                                onBack = {
+                                                    navigator.pop()
+                                                }
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+
+                            // Update dialog - placed outside Scaffold but inside Box to ensure correct z-order
+                            UpdateDialog(
+                                show = showUpdateDialog,
+                                versionName = latestVersion,
+                                changelog = changelog,
+                                fileSize = fileSize,
+                                backdrop = backdrop,
+                                onUpdate = handleUpdate,
+                                onDismiss = { showUpdateDialog = false }
+                            )
+                        }
+                    }
+                }
             }
         }
     }

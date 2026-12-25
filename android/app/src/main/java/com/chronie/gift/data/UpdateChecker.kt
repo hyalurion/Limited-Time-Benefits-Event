@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
 
-class UpdateChecker {
+class UpdateChecker(
+    private val apiBaseUrl: String = ServerConfig.DEFAULT_API_BASE_URL
+) {
     private val client by lazy {
         HttpClient {
             install(ContentNegotiation) {
@@ -33,7 +35,6 @@ class UpdateChecker {
 
     suspend fun checkForUpdates(currentVersion: String, languageCode: String? = null): UpdateInfo? {
         return try {
-            val apiBaseUrl = "http://192.168.10.9:3002"
             val response = client.get("$apiBaseUrl/api/download_apk").body<UpdateResponse>()
             
             if (response.success && response.versionName != null) {

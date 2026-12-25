@@ -203,11 +203,13 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     
-    // Miuix dependencies
+    // Miuix dependencies (0.9.5-rc06)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
     implementation(libs.miuix.blur)
+    implementation(libs.miuix.material)
+    implementation(libs.miuix.glass)
+    implementation(libs.miuix.icons.symbol)
     
     // No longer need Markdown rendering library, we use our own renderer
 }
