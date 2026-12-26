@@ -18,6 +18,7 @@ ENV PORT=3002 \
     APK_DIR=/app/server/apk \
     MINIPROGRAMS_DIR=/app/server/miniprograms \
     STATIC_ROOT=/app \
+    FINANCE_API_BASE_URL=http://host.docker.internal:3010 \
     TZ=Asia/Shanghai
 
 EXPOSE 3002

@@ -16,3 +16,5 @@ server/data/*
 server-go/gift-server-test.exe
 server/apk/release/
 android/app/release/mapping.txt
+server/miniprograms/home-finance-tracker/
+server-go/gift-server.exe~

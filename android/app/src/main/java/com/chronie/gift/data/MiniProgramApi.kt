@@ -9,6 +9,7 @@ import io.ktor.client.request.get
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.net.URLEncoder
 
 /** Manifest published by a mini-program's manifest.json on the event server. */
 @Serializable
@@ -25,11 +26,14 @@ data class MiniProgramManifest(
 ) {
     /** Absolute URL of the mini-program entry page. */
     fun entryUrl(baseUrl: String): String =
-        "$baseUrl/api/miniprograms/$id/${entry.trimStart('/')}"
+        "$baseUrl/api/miniprograms/${encodeSegment(id)}/${entry.trimStart('/')}"
 
     /** Absolute URL of the optional icon, resolved inside the mini-program sandbox. */
     fun iconUrl(baseUrl: String): String? =
-        icon?.takeIf { it.isNotBlank() }?.let { "$baseUrl/api/miniprograms/$id/${it.trimStart('/')}" }
+        icon?.takeIf { it.isNotBlank() }?.let { "$baseUrl/api/miniprograms/${encodeSegment(id)}/${it.trimStart('/')}" }
+
+    private fun encodeSegment(value: String): String =
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }
 
 @Serializable

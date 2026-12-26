@@ -79,8 +79,17 @@ func main() {
 	})
 
 	fileServer := http.FileServer(http.Dir(staticRoot))
+	financeProxy, proxyErr := newFinanceProxy(envDir("FINANCE_API_BASE_URL", "http://127.0.0.1:3010"))
+	if proxyErr != nil {
+		log.Printf("Finance API proxy disabled: %v", proxyErr)
+		financeProxy = nil
+	}
 
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if financeProxy != nil && matchesFinanceProxy(r.URL.Path) {
+			financeProxy.ServeHTTP(w, r)
+			return
+		}
 		if strings.HasSuffix(r.URL.Path, ".flac") {
 			w.Header().Set("Content-Type", "audio/flac")
 		}
@@ -97,6 +106,9 @@ func main() {
 	log.Printf("Server started, accessible at: http://0.0.0.0:%s", port)
 	log.Printf("Local access: http://localhost:%s", port)
 	log.Printf("Mini-programs directory: %s", miniprogramsDir)
+	if financeProxy != nil {
+		log.Printf("Finance API proxy: %s", envDir("FINANCE_API_BASE_URL", "http://127.0.0.1:3010"))
+	}
 
 	log.Fatal(http.ListenAndServe("0.0.0.0:"+port, wrappedHandler))
 }

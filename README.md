@@ -8,7 +8,7 @@
 
 - **APK 管理与分发**：列出可用 APK、返回版本信息与更新日志，并提供文件下载。
 - **Markdown 内容服务**：列出并读取 `outdate-test-markdown/` 目录下的 Markdown 文件。
-- **小程序静态托管**：`/api/miniprograms` 返回小程序清单，`/api/miniprograms/{id}/{path...}` 提供沙箱化的静态前端文件（含路径穿越与符号链接防护）。
+- **小程序静态托管与后端代理**：`/api/miniprograms` 返回小程序清单，`/api/miniprograms/{id}/{path...}` 提供沙箱化的静态前端文件（含路径穿越与符号链接防护）；`/api/expenses`、`/api/members`、`/api/export/*`、`/api/import/*` 反向代理到记账后端，供小程序同源访问。
 - **健康检查**：`/api/health` 供容器编排探活。
 - **静态文件服务**：以 gzip 压缩透传项目根目录的静态资源。
 - **内存缓存**：对读取类数据做 60 秒 TTL 缓存。
@@ -167,6 +167,9 @@ PORT=3002 ./gift-server.exe
 | `APK_DIR` | `../server/apk` | `/app/server/apk` | APK 分发目录 |
 | `MINIPROGRAMS_DIR` | `../server/miniprograms` | `/app/server/miniprograms` | 小程序静态前端目录 |
 | `STATIC_ROOT` | `..` | `/app` | 根静态文件目录 |
+| `FINANCE_API_BASE_URL` | `http://127.0.0.1:3010` | `http://host.docker.internal:3010` | 记账小程序后端代理目标 |
+
+`/api/expenses`、`/api/members`、`/api/export/*`、`/api/import/*` 会被反向代理到上述地址，使小程序与静态前端同源访问记账数据。
 
 ### 安卓端 API 地址
 

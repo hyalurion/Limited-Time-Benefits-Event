@@ -18,6 +18,8 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +73,9 @@ import com.chronie.gift.ui.theme.PageBackdrop
 import com.chronie.gift.ui.theme.glassSurface
 import com.chronie.gift.ui.theme.isDarkGlassTheme
 import com.chronie.gift.ui.theme.rememberPageBackdrop
+import com.chronie.gift.ui.miniprogram.BridgeActionSheetRequest
+import com.chronie.gift.ui.miniprogram.BridgeDialogRequest
+import com.chronie.gift.ui.miniprogram.BridgeGlassSheetRequest
 import com.chronie.gift.ui.miniprogram.MiniProgramBridge
 import com.chronie.gift.ui.miniprogram.MiniProgramRuntime
 import com.chronie.gift.ui.miniprogram.NativeGlassComponentLayer
@@ -583,93 +588,118 @@ private fun RunnerContent(
                     }
                 }
             }
-        }
-    }
 
-    // Glass dialogs stay composed across their exit animation.
-    val dialog = runtime.dialogRequest
-    GlassDialog(
-        title = dialog?.title.orEmpty(),
-        summary = dialog?.content,
-        show = dialog != null,
-        backdrop = screenBackdrop,
-        onDismissRequest = { runtime.resolveDialog(false) },
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (dialog?.showCancel != false) {
-                GlassDialogButton(
-                    onClick = { runtime.resolveDialog(false) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(dialog?.cancelText ?: stringResource(R.string.mini_programs_cancel))
-                }
+            // Miuix dialogs register their state in the nearest Scaffold's popup
+            // host. MiniProgramActivity has no outer Scaffold, so these must stay
+            // inside this Scaffold's composition and opt out of root hosting;
+            // otherwise the state lands in an orphan list and nothing renders.
+            var lastDialog by remember { mutableStateOf<BridgeDialogRequest?>(null) }
+            val dialog = runtime.dialogRequest
+            LaunchedEffect(dialog) {
+                if (dialog != null) lastDialog = dialog
             }
-            GlassDialogButton(
-                onClick = { runtime.resolveDialog(true) },
-                role = GlassDialogButtonRole.Primary,
-                modifier = Modifier.weight(1f),
+            val shownDialog = dialog ?: lastDialog
+            GlassDialog(
+                title = shownDialog?.title.orEmpty(),
+                summary = shownDialog?.content,
+                show = dialog != null,
+                backdrop = screenBackdrop,
+                renderInRootScaffold = false,
+                onDismissRequest = { runtime.resolveDialog(false) },
+                onDismissFinished = { lastDialog = null },
             ) {
-                Text(dialog?.confirmText ?: stringResource(R.string.mini_programs_confirm))
-            }
-        }
-    }
-
-    val sheet = runtime.actionSheetRequest
-    GlassDialog(
-        title = sheet?.title ?: stringResource(R.string.mini_programs_more),
-        show = sheet != null,
-        backdrop = screenBackdrop,
-        onDismissRequest = { runtime.resolveActionSheet(-1) },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            sheet?.items?.forEachIndexed { index, item ->
-                GlassDialogButton(
-                    onClick = { runtime.resolveActionSheet(index) },
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(item)
+                    if (shownDialog?.showCancel != false) {
+                        GlassDialogButton(
+                            onClick = { runtime.resolveDialog(false) },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(shownDialog?.cancelText ?: stringResource(R.string.mini_programs_cancel))
+                        }
+                    }
+                    GlassDialogButton(
+                        onClick = { runtime.resolveDialog(true) },
+                        role = GlassDialogButtonRole.Primary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(shownDialog?.confirmText ?: stringResource(R.string.mini_programs_confirm))
+                    }
                 }
             }
-            GlassDialogButton(
-                onClick = { runtime.resolveActionSheet(-1) },
-                role = GlassDialogButtonRole.Destructive,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(sheet?.cancelText ?: stringResource(R.string.mini_programs_cancel))
-            }
-        }
-    }
 
-    // Progressive-blur Miuix glass bottom sheet exposed to mini-programs.
-    val glassSheet = runtime.glassSheetRequest
-    GlassBottomSheet(
-        show = glassSheet != null,
-        onDismissRequest = { runtime.resolveGlassSheet(-1) },
-        backdrop = screenBackdrop,
-        progressiveBlur = true,
-        title = glassSheet?.title ?: stringResource(R.string.mini_programs_more),
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            glassSheet?.items?.forEachIndexed { index, item ->
-                GlassSurfaceCard(
-                    backdrop = screenBackdrop,
-                    cornerRadius = 18.dp,
-                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                    onClick = { runtime.resolveGlassSheet(index) },
+            var lastSheet by remember { mutableStateOf<BridgeActionSheetRequest?>(null) }
+            val sheet = runtime.actionSheetRequest
+            LaunchedEffect(sheet) {
+                if (sheet != null) lastSheet = sheet
+            }
+            val shownSheet = sheet ?: lastSheet
+            GlassDialog(
+                title = shownSheet?.title ?: stringResource(R.string.mini_programs_more),
+                show = sheet != null,
+                backdrop = screenBackdrop,
+                renderInRootScaffold = false,
+                onDismissRequest = { runtime.resolveActionSheet(-1) },
+                onDismissFinished = { lastSheet = null },
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(text = item, style = MiuixTheme.textStyles.body1)
+                    shownSheet?.items?.forEachIndexed { index, item ->
+                        GlassDialogButton(
+                            onClick = { runtime.resolveActionSheet(index) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(item)
+                        }
+                    }
+                    GlassDialogButton(
+                        onClick = { runtime.resolveActionSheet(-1) },
+                        role = GlassDialogButtonRole.Destructive,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(shownSheet?.cancelText ?: stringResource(R.string.mini_programs_cancel))
+                    }
+                }
+            }
+
+            // Progressive-blur Miuix glass bottom sheet exposed to mini-programs.
+            var lastGlassSheet by remember { mutableStateOf<BridgeGlassSheetRequest?>(null) }
+            val glassSheet = runtime.glassSheetRequest
+            LaunchedEffect(glassSheet) {
+                if (glassSheet != null) lastGlassSheet = glassSheet
+            }
+            val shownGlassSheet = glassSheet ?: lastGlassSheet
+            GlassBottomSheet(
+                show = glassSheet != null,
+                onDismissRequest = { runtime.resolveGlassSheet(-1) },
+                onDismissFinished = { lastGlassSheet = null },
+                backdrop = screenBackdrop,
+                progressiveBlur = true,
+                renderInRootScaffold = false,
+                title = shownGlassSheet?.title ?: stringResource(R.string.mini_programs_more),
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    shownGlassSheet?.items?.forEachIndexed { index, item ->
+                        GlassSurfaceCard(
+                            backdrop = screenBackdrop,
+                            cornerRadius = 18.dp,
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                            onClick = { runtime.resolveGlassSheet(index) },
+                        ) {
+                            Text(text = item, style = MiuixTheme.textStyles.body1)
+                        }
+                    }
                 }
             }
         }

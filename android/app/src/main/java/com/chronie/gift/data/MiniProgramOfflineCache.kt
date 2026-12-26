@@ -48,11 +48,16 @@ object MiniProgramOfflineCache {
 
     /** Extracts the relative asset path from a mini-program sandbox URL. */
     fun relativePathOf(url: String, baseUrl: String, id: String): String? {
+        // Compare decoded paths so ids containing spaces ("%20" in the URL)
+        // still match the offline cache prefix.
+        val withoutQuery = url.substringBefore('?').substringBefore('#')
+        val decodedUrl = runCatching {
+            URLDecoder.decode(withoutQuery.replace("+", "%2B"), "UTF-8")
+        }.getOrDefault(withoutQuery)
         val prefix = "$baseUrl/api/miniprograms/$id/"
-        if (!url.startsWith(prefix)) return null
-        val pathPart = url.substring(prefix.length).substringBefore('?').substringBefore('#')
-        val decoded = runCatching { URLDecoder.decode(pathPart, "UTF-8") }.getOrDefault(pathPart)
-        return decoded.takeIf { isSafeRelativePath(it) }
+        if (!decodedUrl.startsWith(prefix)) return null
+        val pathPart = decodedUrl.substring(prefix.length)
+        return pathPart.takeIf { isSafeRelativePath(it) }
     }
 
     /** Reads a cached asset, or null when it has never been downloaded. */
